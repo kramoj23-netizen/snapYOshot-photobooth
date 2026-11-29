@@ -282,7 +282,8 @@ public sealed class SessionEngine
                     Set(new FinishedState(printPath, (int)Math.Ceiling((deadline - _time.GetUtcNow()).TotalSeconds), true, copiesSent, guestLeft, problem));
                     var (sent, err) = await PrintAsync(session.Id, PrintReason.Guest, copies, layout, printPath, ct);
                     copiesSent += sent;
-                    problem = err ?? problem;
+                    guestLeft += copies - sent; // copies that didn't print aren't used up
+                    problem = err;
                     break;
             }
         }

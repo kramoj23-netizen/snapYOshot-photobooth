@@ -228,6 +228,83 @@ public class FlowTests
         Assert.False(rig.Engine.IsRunning);
     }
 
+    /// <summary>A camera whose first connection attempt hangs (driver stuck) with its status left at Connecting.</summary>
+    private sealed class StuckConnectCamera : ICamera
+    {
+        private int _connects;
+        public string Name => "Stuck-connect camera";
+        public CameraStatus Status { get; private set; } = CameraStatus.Disconnected;
+        public event EventHandler<CameraStatus>? StatusChanged;
+        public event EventHandler<LiveFrame>? LiveFrameArrived { add { } remove { } }
+        public Task ConnectAsync(CancellationToken ct = default)
+        {
+            Status = CameraStatus.Connecting;
+            StatusChanged?.Invoke(this, Status);
+            if (Interlocked.Increment(ref _connects) == 1) return new TaskCompletionSource().Task; // never finishes
+            Status = CameraStatus.Ready;
+            StatusChanged?.Invoke(this, Status);
+            return Task.CompletedTask;
+        }
+        public int Connects => _connects;
+        public Task StartLiveViewAsync(CancellationToken ct = default) => Task.CompletedTask;
+        public Task StopLiveViewAsync() => Task.CompletedTask;
+        public Task<CapturedImage> CaptureAsync(CancellationToken ct = default) => throw new IOException("not used");
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    [Fact] // F01-N9 / BUG-008
+    public async Task F01_N9_a_connection_attempt_that_hangs_is_retried()
+    {
+        await using var rig = await Rig.CreateAsync();
+        var camera = new StuckConnectCamera();
+        await using var dog = new CameraWatchdog(camera, rig.Time);
+        dog.Start();
+        await rig.PumpUntilAsync(() => camera.Status == CameraStatus.Ready, maxSteps: 1000);
+        Assert.Equal(2, camera.Connects);
+    }
+
+    [Fact] // F01-N10 / BUG-009
+    public async Task F01_N10_copies_a_guest_could_not_print_are_given_back()
+    {
+        await using var rig = await Rig.CreateAsync(s => s with { AutoPrint = false, GuestMaxCopies = 2, EndScreenS = 30 });
+        bool asked = false;
+        rig.Engine.StateChanged += (_, s) =>
+        {
+            if (s is FinishedState { IsPrinting: false } && !asked)
+            {
+                asked = true;
+                rig.Printer.Problem = "Out of paper";
+                rig.Engine.Send(new GuestCommand.Print(2));
+            }
+        };
+        await rig.Engine.StartAsync();
+        await rig.PumpUntilAsync(() => rig.States.Any(x => x is FinishedState { PrintProblem: not null, IsPrinting: false }));
+        var after = rig.States.OfType<FinishedState>().Last(x => x.PrintProblem != null && !x.IsPrinting);
+        Assert.Equal(2, after.GuestCopiesLeft); // nothing printed, so nothing used up
+        Assert.Equal(0, after.CopiesSent);
+
+        // Paper back in: the guest can still print their two copies.
+        rig.Printer.Problem = null;
+        rig.Engine.Send(new GuestCommand.Print(2));
+        await rig.PumpUntilAsync(() => rig.States.Any(x => x is FinishedState { CopiesSent: 2 }));
+        rig.Engine.Send(new GuestCommand.Done());
+        await rig.RunSessionToEndAsync();
+    }
+
+    [Fact] // F01-N11 / BUG-010
+    public async Task F01_N11_a_camera_that_was_never_connected_is_not_reported_as_lost()
+    {
+        await using var rig = await Rig.CreateAsync();
+        var cam = new Booth.Devices.FakeCamera { FailNextConnects = 2 };
+        var alerts = new List<string>();
+        await using var dog = new CameraWatchdog(cam, rig.Time);
+        dog.OperatorAlert += (_, a) => { lock (alerts) alerts.Add(a); };
+        dog.Start();
+        await rig.PumpUntilAsync(() => cam.Status == CameraStatus.Ready && alerts.Count >= 2);
+        Assert.StartsWith("No camera yet", alerts[0]);
+        Assert.StartsWith("Camera connected", alerts[1]);
+    }
+
     // ---------- F03 Operator sets up an event ----------
 
     [Theory] // F03-E1..E3: accents, emoji, very long names

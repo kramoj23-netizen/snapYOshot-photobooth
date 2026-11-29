@@ -27,9 +27,15 @@ public sealed class CameraWatchdog : IAsyncDisposable
     public int ReconnectAttempts { get; private set; }
     public bool LiveViewWanted { get; set; } = true;
 
-    public void Start() => _loop ??= Task.Run(() => LoopAsync(_stop.Token));
+    public void Start()
+    {
+        if (_loop != null) return;
+        // Read now, not when the loop first runs: the camera may drop in between.
+        bool connectedAtStart = _camera.Status is CameraStatus.Ready or CameraStatus.Busy;
+        _loop = Task.Run(() => LoopAsync(connectedAtStart, _stop.Token));
+    }
 
-    private async Task LoopAsync(CancellationToken ct)
+    private async Task LoopAsync(bool everConnected, CancellationToken ct)
     {
         bool lost = false;
         int attempt = 0;
@@ -37,12 +43,14 @@ public sealed class CameraWatchdog : IAsyncDisposable
         {
             try
             {
-                if (_camera.Status is CameraStatus.Disconnected or CameraStatus.Error)
+                if (_camera.Status is CameraStatus.Disconnected or CameraStatus.Error or CameraStatus.Connecting)
                 {
                     if (!lost)
                     {
                         lost = true;
-                        OperatorAlert?.Invoke(this, $"Camera lost: {_camera.Name}. Reconnecting…");
+                        OperatorAlert?.Invoke(this, everConnected
+                            ? $"Camera lost: {_camera.Name}. Reconnecting…"
+                            : $"No camera yet: {_camera.Name}. Trying to connect…");
                     }
                     ReconnectAttempts++;
                     try
@@ -61,7 +69,11 @@ public sealed class CameraWatchdog : IAsyncDisposable
                 {
                     lost = false;
                     attempt = 0;
-                    OperatorAlert?.Invoke(this, $"Camera back: {_camera.Name}.");
+                    OperatorAlert?.Invoke(this, everConnected ? $"Camera back: {_camera.Name}." : $"Camera connected: {_camera.Name}.");
+                }
+                if (_camera.Status is CameraStatus.Ready or CameraStatus.Busy)
+                {
+                    everConnected = true;
                 }
                 await Task.Delay(CheckEvery, _time, ct);
             }
