@@ -1,8 +1,9 @@
 # Bugs
 
-Found by `/replica-test` on 2026-11-29 against build `bba956b`. Each bug was
-reproduced by a failing test first, then fixed in `62c7b1a`. Each fix keeps
-its regression test.
+Round 1 (milestone 1, build `bba956b`): 7 bugs, fixed in `62c7b1a`.
+Round 2 (milestone 2, build `2a7cad7`): 3 bugs, fixed in `36eb318`.
+Each bug was reproduced by a failing test first, and each fix keeps its
+regression test.
 
 | ID | severity | title | status |
 | --- | --- | --- | --- |
@@ -13,6 +14,9 @@ its regression test.
 | BUG-007 | S3 | Taps during the countdown act on the next review screen | fixed in 62c7b1a |
 | BUG-004 | S3 | Stopping the booth during the end screen marks a printed session "incomplete" | fixed in 62c7b1a |
 | BUG-005 | S4 | An event name over 200 characters shows a raw database error | fixed in 62c7b1a |
+| BUG-008 | S1 | A camera connection that hangs is never retried, so the booth says "one moment" forever | fixed in 36eb318 |
+| BUG-009 | S3 | A guest's copies are used up even when the printer couldn't print them | fixed in 36eb318 |
+| BUG-010 | S4 | A camera that was never connected is reported as "lost" | fixed in 36eb318 |
 
 Open: none. Open S1: none.
 
@@ -131,6 +135,62 @@ Actual: `SqliteException: CHECK constraint failed`.
 Evidence: `FlowTests.F03_N1_a_name_over_200_characters_gets_a_clear_message`.
 Status: fixed in 62c7b1a.
 
+### BUG-008: A camera connection that hangs is never retried, so the booth says "one moment" forever
+
+- Severity: S1 (core flow blocked until the app restarts)
+- Flow / case: F01 / F01-N9
+- Screen: S01
+- Build: 2a7cad7
+
+Steps
+1. The camera driver hangs during a connection attempt, as a stuck USB device
+   or the Canon SDK can. The camera's status stays at "Connecting".
+2. Wait.
+
+Expected: after 15 s the attempt times out, and the watchdog tries again.
+Actual: the watchdog only retried cameras marked "Disconnected" or "Error",
+so it never tried again. Start stayed refused with "The camera is
+reconnecting" until the app was restarted.
+Evidence: `FlowTests.F01_N9_a_connection_attempt_that_hangs_is_retried` timed out before the fix.
+Status: fixed in 36eb318.
+
+### BUG-009: A guest's copies are used up even when the printer couldn't print them
+
+- Severity: S3 (the operator can reprint from the gallery)
+- Flow / case: F01 / F01-N10
+- Screen: S06
+- Build: 2a7cad7
+
+Steps
+1. Auto-print off, guests allowed 2 copies.
+2. The printer runs out of paper. The guest taps Print with 2 copies.
+3. The host refills the paper while the end screen is still up.
+
+Expected: the guest sees the printer message and can still print 2 copies.
+Actual: the copy counter showed 0 left, the Print button was gone, and the
+old printer message stayed up even after a later print worked.
+Evidence: `FlowTests.F01_N10_copies_a_guest_could_not_print_are_given_back` showed 0 copies left, expected 2.
+Status: fixed in 36eb318.
+
+### BUG-010: A camera that was never connected is reported as "lost"
+
+- Severity: S4
+- Flow / case: F01 / F01-N11
+- Screen: operator alerts
+- Build: 2a7cad7
+
+Steps
+1. Start the app with the camera off.
+
+Expected: "No camera yet: … Trying to connect…", then "Camera connected".
+Actual: "Camera lost: … Reconnecting…", then "Camera back", which suggests it
+had been working.
+Evidence: `FlowTests.F01_N11_...`. The first version of the fix had a race:
+whether the camera had connected was read when the loop first ran, not when
+the watchdog started. The milestone 2 watchdog test caught it, and that's
+fixed in the same commit.
+Status: fixed in 36eb318.
+
 ---
 
 ## To check (not reproduced)
@@ -151,6 +211,18 @@ Windows.
   stays smooth and the CPU stays reasonable.
 - **TC-04: the Windows printer adapter has never printed.** Test it with
   "Microsoft Print to PDF", then the dye-sub printer, in the manual pass.
-- **TC-05: after a crash, recovery marks a session abandoned even if every
-  photo was taken.** This is a gap against architecture.md, which says such
-  sessions should be recomposed. It's on the milestone 2 list.
+- **TC-05 (closed in milestone 2):** recovery now rebuilds sessions that had
+  every photo. Tested.
+- **TC-06: a camera that drops at the exact moment of the shot fails the
+  session even if it's back a second later.** The retry comes immediately,
+  before the watchdog can reconnect. Possible improvement: before retrying,
+  wait up to 3 s for the camera to come back. This is a design choice rather
+  than a bug, so it isn't changed yet.
+- **TC-07: the lock isn't remembered across an app restart.** After a
+  restart the booth opens unlocked. Decide whether that's wanted.
+- **TC-08: the Canon adapter's EDSDK declarations.** Check every one in
+  `Edsdk.cs` against the headers of the SDK version you download before the
+  first real test.
+- **TC-09: a missing camera produces two alerts at startup**, the reason
+  ("EDSDK isn't installed") and the watchdog's "No camera yet". They're
+  related rather than duplicates; leaving both for now.

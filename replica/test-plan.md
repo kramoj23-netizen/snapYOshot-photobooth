@@ -15,8 +15,8 @@ skill's web defaults are adapted:
 
 Status: ✅ automated and passing · 🖐 manual on Windows (not run yet) · — not applicable
 
-Run 2026-11-29 (milestone 2): **67 automated cases, 67 passed, 0 failed**, stable over 4 runs.
-Manual: 0 of 31 run (needs Windows).
+Run 2026-11-29 (milestone 2, after round 2 fixes, `36eb318`): **70 automated cases, 70 passed, 0 failed**, stable over 4 runs.
+Manual: 0 of 38 run (needs Windows).
 
 ## F01 Guest takes a photo session
 
@@ -89,6 +89,9 @@ Manual: 0 of 31 run (needs Windows).
 | F01-N7 | camera gone between sessions | Start refused with a message | ✅ |
 | F01-N8 | printer reports out of paper | no job sent; guest told gently; operator alerted; job recorded as error | ✅ |
 | F01-H5 | layout has a paper size | the printer receives it | ✅ |
+| F01-N9 | camera connection attempt hangs | retried after the timeout | ✅ BUG-008 |
+| F01-N10 | guest prints while the printer is out of paper | copies given back; printing works once fixed | ✅ BUG-009 |
+| F01-N11 | camera never connected at startup | "No camera yet", then "Camera connected" | ✅ BUG-010 |
 | F01-E13 | crash after all photos were taken | print rebuilt at the next start, available for reprint | ✅ |
 | F03-H3 | layout editor rules | 4-slot limit, renumbering, snapping, clamping, rotation, orientation, layer and shot order, presets, overlay check, round trip | ✅ 10 tests |
 | F03-H4 | delete an event | records removed; the running event can't be deleted | ✅ store; 🖐 folder removal and the typed confirmation |
