@@ -1,7 +1,7 @@
 <!-- GENERATED from tokens.json by gen_tokens.py. Do not edit by hand. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
   <Color x:Key="Color.Bg">#FFFFFF</Color>
   <SolidColorBrush x:Key="Brush.Bg" Color="{StaticResource Color.Bg}" />
   <Color x:Key="Color.Surface">#F4F5F7</Color>

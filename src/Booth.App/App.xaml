@@ -1,0 +1,14 @@
+<Application x:Class="Booth.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Booth;component/Themes/Shared.xaml" />
+        <ResourceDictionary Source="/Booth;component/Controls.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <BooleanToVisibilityConverter x:Key="BoolToVisible" />
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

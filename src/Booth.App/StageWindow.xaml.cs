@@ -1,0 +1,63 @@
+using System.Windows;
+using System.Windows.Input;
+using Booth.Core;
+
+namespace Booth.App;
+
+public partial class StageWindow : Window
+{
+    private static readonly TimeSpan TapWindow = TimeSpan.FromSeconds(3);
+    private const int TapsNeeded = 5;
+    private readonly Queue<DateTime> _taps = new();
+    private readonly StageViewModel _vm;
+    private readonly bool _fullScreen;
+
+    public StageWindow(StageViewModel vm, bool fullScreen)
+    {
+        InitializeComponent();
+        _vm = vm;
+        _fullScreen = fullScreen;
+        DataContext = vm;
+        if (fullScreen)
+        {
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            WindowState = WindowState.Maximized;
+            Topmost = true;
+        }
+    }
+
+    private void OnCornerTapped(object sender, MouseButtonEventArgs e)
+    {
+        var now = DateTime.UtcNow;
+        _taps.Enqueue(now);
+        while (_taps.Count > 0 && now - _taps.Peek() > TapWindow) _taps.Dequeue();
+        if (_taps.Count >= TapsNeeded)
+        {
+            _taps.Clear();
+            _ = OpenOperatorAsync();
+        }
+    }
+
+    private void OnKeyDown(object sender, KeyEventArgs e)
+    {
+        // F12 opens the operator screen too (behind the PIN), for a keyboard at setup time.
+        if (e.Key == Key.F12) _ = OpenOperatorAsync();
+        if (e.Key == Key.Escape && !_fullScreen) Close();
+    }
+
+    private async Task OpenOperatorAsync()
+    {
+        var settings = await App.Store.GetAppSettingsAsync();
+        if (settings.PinHash != null)
+        {
+            var pin = new PinDialog(settings.PinHash, settings.PinSalt) { Owner = this };
+            if (pin.ShowDialog() != true) return;
+        }
+        Topmost = false;
+        var desk = new DeskWindow(_vm) { Owner = this };
+        desk.ShowDialog();
+        Topmost = _fullScreen;
+        await _vm.RefreshIdleAsync();
+    }
+}

@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HEADER = ('<!-- GENERATED from tokens.json by gen_tokens.py. Do not edit by hand. -->\n'
           '<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"\n'
           '                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"\n'
-          '                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">\n')
+          '                    xmlns:sys="clr-namespace:System;assembly=mscorlib">\n')
 
 
 def pascal(name):

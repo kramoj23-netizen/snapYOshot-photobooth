@@ -1,39 +1,39 @@
 feature,area,priority,original,clone,notes
-Run full screen as a kiosk on Windows,kiosk,must,yes,no,original also blocks the Windows key from v7.47
-PIN required to leave full screen or open settings,kiosk,must,yes,no,
-Tap-to-start welcome screen with custom background,guest session,must,yes,no,Screen Editor > Welcome
-Live view from the camera on screen during the session,guest session,must,yes,no,
-Countdown before the first photo (seconds configurable),guest session,must,yes,no,Capture Settings
-Separate countdown before each following photo,guest session,must,yes,no,Capture Settings
-Number of photos per session follows the chosen layout (1 to 4),guest session,must,yes,no,layout editor allows max 4 booth photos
-Review each shot for a set number of seconds,guest session,must,yes,no,Capture Settings review time
-Retake the previous photo (not the whole session),guest session,should,yes,no,retake button that restarts the timer for the previous photo
-Compose the photos into the print layout automatically,layout,must,yes,no,
+Run full screen as a kiosk on Windows,kiosk,must,yes,partial,original also blocks the Windows key from v7.47; full screen + always on top; Windows key/Alt+Tab blocking not yet; UI untested on Windows
+PIN required to leave full screen or open settings,kiosk,must,yes,partial,"PIN (PBKDF2, 5 tries then 60 s lockout) guards the operator screen; leaving the app goes through it"
+Tap-to-start welcome screen with custom background,guest session,must,yes,partial,Screen Editor > Welcome; S01 built; custom background waits for the screen editor
+Live view from the camera on screen during the session,guest session,must,yes,partial,test camera and webcam; frame dropping so it never lags; untested on Windows
+Countdown before the first photo (seconds configurable),guest session,must,yes,yes,Capture Settings; engine tested; editable in UI next milestone
+Separate countdown before each following photo,guest session,must,yes,yes,Capture Settings; engine tested
+Number of photos per session follows the chosen layout (1 to 4),guest session,must,yes,yes,layout editor allows max 4 booth photos; engine tested
+Review each shot for a set number of seconds,guest session,must,yes,yes,Capture Settings review time; S04; engine tested
+Retake the previous photo (not the whole session),guest session,should,yes,yes,retake button that restarts the timer for the previous photo; per-session limit; old take kept on disk; engine tested
+Compose the photos into the print layout automatically,layout,must,yes,yes,"SkiaSharp at 300 dpi; cover crop, rotation, mirror, EXIF; tested"
 Print layout editor: background/overlay image plus photo placeholders,layout,must,yes,no,Settings > Print Layout
 Placeholders: move/resize/type exact size/rotate/horizontal or vertical,layout,must,yes,no,
 Placeholder layer order duplicate delete,layout,should,yes,no,
-Layout sizes 4x6 and 2x6 strip (two strips cut from 4x6),layout,must,unknown,no,confirm strip/cut support from your own copy; custom sizes up to 8x10 on Pro listing
-Change layout background colour,layout,could,yes,no,dashboard release 2026-10-05
-Import layout from a PNG overlay with transparent holes,layout,should,yes,no,dashboard auto-detects PNG placeholders
-Choose a layout at the start screen when an event has several,guest session,could,yes,no,"Choose a Template" start screen exists
-Print automatically at the end of a session with N copies,printing,must,yes,no,
-Guest chooses number of copies with an operator max,printing,should,unknown,no,confirm in your copy
-Print button on the end screen,printing,must,yes,no,
+Layout sizes 4x6 and 2x6 strip (two strips cut from 4x6),layout,must,unknown,partial,confirm strip/cut support from your own copy; custom sizes up to 8x10 on Pro listing; compositor and seed layouts done and tested; picking the printer's cut paper size comes with S14
+Change layout background colour,layout,could,yes,partial,dashboard release 2026-10-05; compositor + schema; no UI yet
+Import layout from a PNG overlay with transparent holes,layout,should,yes,partial,dashboard auto-detects PNG placeholders; compositor draws the overlay; no import UI yet
+Choose a layout at the start screen when an event has several,guest session,could,yes,no,Choose a Template start screen exists
+Print automatically at the end of a session with N copies,printing,must,yes,partial,works with the folder printer (tested); Windows printer written but untested on hardware
+Guest chooses number of copies with an operator max,printing,should,unknown,yes,confirm in your copy; capped at the max; engine tested; UI untested on Windows
+Print button on the end screen,printing,must,yes,yes,S06
 Secondary printer per layout,printing,could,yes,no,
-Printer status/errors shown to the operator (out of paper/ribbon),printing,should,unknown,no,
-End screen that returns to start after a timeout,guest session,must,unknown,no,confirm timeout setting
+Printer status/errors shown to the operator (out of paper/ribbon),printing,should,unknown,partial,submit errors raise operator alerts; spooler status polling not yet
+End screen that returns to start after a timeout,guest session,must,unknown,yes,confirm timeout setting; with a one-time More time; engine tested
 Canon DSLR/mirrorless tethering with live view,camera,must,yes,no,Canon EDSDK under your own developer agreement
-Webcam support,camera,must,yes,no,good fallback and dev camera
+Webcam support,camera,must,yes,partial,good fallback and dev camera; FlashCap adapter compiles; untested with a real webcam
 Nikon tethering,camera,could,yes,no,only if you own a Nikon
 Sony tethering,camera,could,yes,no,only if you own a Sony
-Mirror the live view (but not the saved photo),camera,should,unknown,no,
-Events: create rename delete select,events,must,yes,no,Event Management screen
-Each event saves originals and composed prints in its own folder,events,must,unknown,no,folder/naming rules not documented publicly
-Event names with any characters,events,could,yes,no,v8.1.24
-Gallery of past sessions with reprint,operator,should,yes,no,"Browse" button on start screen
+Mirror the live view (but not the saved photo),camera,should,unknown,yes,separate settings for live view and saved photo; compositor tested
+Events: create rename delete select,events,must,yes,partial,Event Management screen; create and select in UI; rename in store only; delete not yet
+Each event saves originals and composed prints in its own folder,events,must,unknown,yes,folder/naming rules not documented publicly; events/{date}_{name}/originals and prints
+Event names with any characters,events,could,yes,yes,v8.1.24; safe folder names; tested
+Gallery of past sessions with reprint,operator,should,yes,partial,Browse button on start screen; list of sessions with status and prints; reprint not yet
 Lock screen with custom message and auto-unlock countdown,operator,should,yes,no,Tools > lock screen
 Screen Editor for welcome/capture/sharing screens,branding,should,yes,no,Settings > Screen Editor
-Survive camera disconnect mid-session without crashing,reliability,must,yes,no,recent releases fix Canon reliability
+Survive camera disconnect mid-session without crashing,reliability,must,yes,partial,"recent releases fix Canon reliability; one retry, then a friendly failure screen and back to start; no reconnect watchdog yet"
 Email sharing,sharing,could,yes,no,outside the chosen slice
 SMS sharing,sharing,could,yes,no,outside the chosen slice
 QR code to download,sharing,could,unknown,no,outside the chosen slice

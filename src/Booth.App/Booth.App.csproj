@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>Booth</AssemblyName>
+    <RootNamespace>Booth.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Booth.Core\Booth.Core.csproj" />
+    <ProjectReference Include="..\Booth.Data\Booth.Data.csproj" />
+    <ProjectReference Include="..\Booth.Devices\Booth.Devices.csproj" />
+    <ProjectReference Include="..\Booth.Devices.Windows\Booth.Devices.Windows.csproj" />
+  </ItemGroup>
+
+  <!-- Theme dictionaries are generated from replica/design/tokens.json by replica/design/gen_tokens.py. -->
+  <ItemGroup>
+    <Page Include="..\..\replica\design\Stage.xaml" Link="Themes\Stage.xaml" />
+    <Page Include="..\..\replica\design\Desk.xaml" Link="Themes\Desk.xaml" />
+    <Page Include="..\..\replica\design\Shared.xaml" Link="Themes\Shared.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Fonts\*.otf" />
+    <None Include="Fonts\LICENSE-Inter.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
