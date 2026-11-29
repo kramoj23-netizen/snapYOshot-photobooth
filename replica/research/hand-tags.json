@@ -1,0 +1,169 @@
+{
+ "tags": {
+  "reliability": [
+   "14183332629",
+   "14215321063",
+   "14101703029",
+   "14084171776",
+   "13948847726",
+   "13579573881",
+   "13448527790",
+   "13343385097",
+   "13319056852",
+   "12785945964",
+   "12092778022",
+   "12007566896",
+   "11299708487",
+   "10579578563",
+   "8647144049",
+   "8151844684",
+   "7378473945",
+   "7147062655"
+  ],
+  "ease": [
+   "14546643902",
+   "14183332629",
+   "14074888049",
+   "14069092550",
+   "13885773929",
+   "13772261749",
+   "13691630527",
+   "13543525675",
+   "13480324094",
+   "13345256715",
+   "12698677985",
+   "12604964206",
+   "12544419862",
+   "11592139964",
+   "11122036676",
+   "10477965250",
+   "11282835061"
+  ],
+  "sharing": [
+   "13543525675",
+   "13353819098",
+   "13319056852",
+   "12543486172",
+   "10608029191",
+   "10579578563",
+   "9900990017",
+   "9346684830",
+   "8647144049",
+   "12003514036"
+  ],
+  "design": [
+   "13448527790",
+   "13273090455",
+   "12869382854",
+   "12544419862",
+   "12027172309",
+   "10663538489",
+   "8106984363",
+   "7254912206",
+   "13345256715",
+   "12255205291"
+  ],
+  "billing": [
+   "14171254673",
+   "14074888049",
+   "12315600392",
+   "11488698645",
+   "9148208584",
+   "13343385097",
+   "14215321063",
+   "9766166251",
+   "11282835061"
+  ],
+  "price": [
+   "13644346320",
+   "13579573881",
+   "13245253243",
+   "11147151329",
+   "10579578563",
+   "13345256715",
+   "7807065964",
+   "8151844684"
+  ],
+  "updates": [
+   "14183332629",
+   "12798917030",
+   "12027172309",
+   "10608029191",
+   "12543486172",
+   "8151844684",
+   "12108846333",
+   "11404096940"
+  ],
+  "support": [
+   "14546643902",
+   "13771170810",
+   "12315600392",
+   "11095303176",
+   "10579578563",
+   "8647144049",
+   "8151844684"
+  ],
+  "printing": [
+   "14102573146",
+   "13402941163",
+   "13948847726",
+   "13343385097",
+   "12544419862"
+  ],
+  "account": [
+   "13955564482",
+   "12094465157",
+   "11095303176",
+   "10946849254",
+   "9766166251"
+  ],
+  "capture": [
+   "12315819036",
+   "10224086225",
+   "12481399440",
+   "12337158381",
+   "11147151329"
+  ],
+  "camera": [
+   "13167813327",
+   "12785945964",
+   "12092778022"
+  ],
+  "photos_privacy": [
+   "14083814767",
+   "12315819036"
+  ],
+  "desktop": [
+   "12108846333",
+   "11404096940",
+   "7184793165"
+  ]
+ },
+ "quotes": {
+  "14102573146": "Event prints one picture and stops printing the next ones even though I started a session right after it.",
+  "13402941163": "It also disconnects from the printer constantly, i end up having to print manually through WCM Website.",
+  "13167813327": "the last few months this app has constantly lost connection with my camera randomly.",
+  "12092778022": "The app would be fine if it didn’t freeze up or say “it lost connection” when it sits idle for a while.",
+  "13343385097": "It did not work no matter how many times we tried to get it to hook up the printer and the computer.",
+  "13948847726": "Siempre hago mis test en casa y cuando es dia del evento siempre falla.",
+  "8151844684": "Besides needing to babysit the iPad for occasional hangs, the releases are just dumped on you and screw you over.",
+  "14546643902": "I have spent several hours trying to set this up and hours back and forth with the chat box.",
+  "14069092550": "For a Photo Booth type use it needs to be easy to use.",
+  "12544419862": "Layout of printing function is a mess and dimensions constantly are changed once you get them entered.",
+  "13448527790": "it’s difficult to get a proper dimension for the 360 Overlays.",
+  "12869382854": "Currently anything you import as an image to the welcome screen is downscaled to 1366x1024.",
+  "12027172309": "PLEASE PUT IT BACK TO LETTING HEIGHT AND WIDTH BE ADJUSTED SEPARATELY PLEASE",
+  "10663538489": "It would be nice to have better templates and able to design our own templates to match our events and easy to access.",
+  "10608029191": "took 50 photos and only 42 were uploaded",
+  "13543525675": "Luckily it saved all the photos to my iPad but then I had to send a link to my shared album to all my guests.",
+  "14171254673": "I cancelled the next week, but continued to be billed for the next month.",
+  "11147151329": "u have to pay a 2nd subscription to get those features.",
+  "13245253243": "the only complaint I have is having to pay separately for the sharestation app.",
+  "12108846333": "Purchased DSLRbooth from them 13 months ago for $80 and now they have discontinued that software for mac.",
+  "11122036676": "Multiple pieces of software all with similar names all under the same company is super confusing.",
+  "12481399440": "Good app but it won’t let me change how many pictures it takes",
+  "12315819036": "It doesn’t mirror photos, no matter what settings I press also it saves all of the pictures to the photo gallery.",
+  "12094465157": "The lock is asking for a password that I didn’t create",
+  "13771170810": "I’ve been trying all day to get some type of help and the HD is no help at all."
+ }
+}

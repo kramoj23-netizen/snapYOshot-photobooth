@@ -78,3 +78,4 @@ you have those editions.
 - [ ] Unplug the camera for 10 s, then plug it back in: the start screen says
       "one moment" and recovers by itself
 - [ ] Spare paper and ribbon are on hand
+- [ ] No app or Windows updates installed this week; the app version matches the one you tested

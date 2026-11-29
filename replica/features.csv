@@ -48,3 +48,10 @@ Cloud dashboard and event sync across devices,cloud,could,yes,skip,their service
 LumaShare companion iPad app,sharing,could,yes,skip,separate product
 Template library and TemplatesBooth marketplace designs,layout,could,yes,skip,third-party and vendor-owned artwork; design your own
 Public HTTP API for triggers,integrations,could,yes,skip,not needed for the slice; their API docs are public if you want parity later
+"Event-day self-check before the booth opens (camera shot, printer, disk, layout, PIN)",reliability,should,no,no,fix 1 in fixes.md: fails at the event after a home test (18 reviews)
+"Print job tracking: alert when a job stalls or errors, show the queue",printing,should,no,no,fix 2: printing stops after the first print (5 reviews)
+Idle keep-alive: camera checked and kept awake while waiting,camera,should,no,no,"fix 3: loses the camera when idle (3 reviews, very thin)"
+Export a blank overlay PNG at the exact size with slots cut out,layout,should,no,no,fix 4: overlay and template sizes (10 reviews)
+Export an event's photos to a USB stick or folder,events,should,no,no,fix 5: guests not getting photos (10 reviews)
+Event setup checklist page,operator,could,no,no,fix 6: confusing setup (17 reviews)
+App version shown in the operator header,operator,could,no,no,fix 7: updates broke something (8 reviews)

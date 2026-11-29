@@ -1,0 +1,39 @@
+{
+  "_about": "Photo-booth themes for reviews.py, written after reading every 1-3 star review by hand. Patterns are case-insensitive regular expressions.",
+  "request_patterns": [
+    "\\bi wish\\b", "\\bplease (add|consider|fix|put)\\b", "\\bwould be (nice|great|good|helpful|cool|perfect)\\b",
+    "\\bwould love\\b", "\\bno way to\\b", "\\bthere'?s no (way|option)\\b", "\\bneeds? (a|an|the|to|more|better)\\b",
+    "\\b(can'?t|cannot|unable to|won'?t let me) (even )?(add|change|edit|set|choose|upload|remove|customi[sz]e|connect|delete|turn off|make|select)\\b",
+    "\\bdoes ?n'?t (have|support|let|allow|mirror)\\b", "\\bfeature request\\b", "\\boption (to|where|for)\\b", "\\bshould (be|have)\\b"
+  ],
+  "themes": [
+    {"id": "reliability", "label": "Fails or freezes during the event", "kind": "complaint",
+     "patterns": ["\\bcrash", "\\bfreez", "\\bglitch", "\\bfail", "\\bunstable\\b", "\\bunreliable\\b", "\\bnot reliable\\b", "\\bbugs?\\b", "\\bbuggy\\b", "\\b(doesn'?t|does not|didn'?t|did not|never) work", "\\bnothing work", "\\bhangs?\\b", "\\berror"]},
+    {"id": "camera", "label": "Loses the camera connection", "kind": "complaint",
+     "patterns": ["\\b(lost|loses|losing) connection\\b", "\\bwon'?t connect\\b", "\\bconnect(ion)? (issue|problem)", "\\btether", "\\bnikon\\b", "\\bcanon\\b", "\\bdslr\\b", "\\bcamera\\b"]},
+    {"id": "printing", "label": "Printing stops or misbehaves", "kind": "complaint",
+     "patterns": ["\\bprint", "\\bwcm\\b", "\\bimprimir\\b"]},
+    {"id": "sharing", "label": "Guests' sharing fails (QR, SMS, upload)", "kind": "complaint",
+     "patterns": ["\\bqr\\b", "\\bsms\\b", "\\btext messages?\\b", "\\bupload", "\\bfotoshare\\b", "\\bwhatsapp\\b", "\\blumashare\\b", "\\bsharestation\\b", "\\bsharing station\\b", "\\bairdrop\\b", "\\bair drop\\b", "\\bsubieron\\b"]},
+    {"id": "ease", "label": "Confusing, hard to set up", "kind": "complaint",
+     "patterns": ["\\bconfus", "\\bcomplicated\\b", "\\bnot (very )?(user.?friendly|intuitive|easy)\\b", "\\bunuser", "\\bhard to use\\b", "\\bdifficult\\b", "\\bclunky\\b", "\\bclumsy\\b", "\\bfrustrat", "\\btouchy\\b", "\\bpainful\\b"]},
+    {"id": "billing", "label": "Billed after cancelling, no refund", "kind": "complaint",
+     "patterns": ["\\bcancel", "\\bcharged\\b", "\\bbilled\\b", "\\brefund", "\\bscam", "\\bmoney back\\b", "\\btake out of my account\\b"]},
+    {"id": "price", "label": "Price and extra subscriptions", "kind": "complaint",
+     "patterns": ["\\bexpensive\\b", "\\bpric(e|ey)\\b", "\\bsubscription\\b", "\\bpay separately\\b", "\\b2nd subscription\\b", "\\bsecond subscription\\b", "\\bnot worth\\b", "\\$\\d+", "\\bpersonal (and|or) professional\\b"]},
+    {"id": "support", "label": "Support doesn't help", "kind": "complaint",
+     "patterns": ["\\bsupport\\b", "\\bchat\\b", "\\bno one\\b", "\\bno response\\b", "\\bhelp(ing)?\\b"]},
+    {"id": "account", "label": "Login, lock and account trouble", "kind": "complaint",
+     "patterns": ["\\blog ?(in|out|ged)\\b", "\\bpassword\\b", "\\bdelete (my )?account\\b", "\\btrial screen\\b", "\\bdoesn'?t recognize\\b"]},
+    {"id": "design", "label": "Templates, overlays, welcome screen are hard to make", "kind": "request",
+     "patterns": ["\\btemplate", "\\boverlay", "\\bframe\\b", "\\bwelcome screen\\b", "\\bdimension", "\\bratio\\b", "\\bheight and width\\b", "\\bbackground", "\\bpng\\b", "\\btransparent\\b", "\\btheme\\b", "\\bwatermark\\b"]},
+    {"id": "updates", "label": "An update broke something", "kind": "complaint",
+     "patterns": ["\\bupdat", "\\bused to\\b", "\\bput it back\\b", "\\bdiscontinued\\b", "\\bsince recently\\b", "\\blately\\b", "\\bfirmware\\b"]},
+    {"id": "photos", "label": "Photo library access and saving to the device", "kind": "complaint",
+     "patterns": ["\\baccess to all photos\\b", "\\ball (of )?(your|my) photos\\b", "\\bphoto gallery\\b", "\\bphotos gallery\\b", "\\bsaves all\\b"]},
+    {"id": "mirror", "label": "Mirroring and camera flip", "kind": "request",
+     "patterns": ["\\bmirror", "\\bflip"]},
+    {"id": "control", "label": "Control over capture (count, flash, light)", "kind": "request",
+     "patterns": ["\\bhow many pictures\\b", "\\bscreen flash\\b", "\\bflash\\b", "\\blight(ing)? setting", "\\bbackground removal\\b"]}
+  ]
+}
