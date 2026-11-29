@@ -52,7 +52,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             Log.Error("Startup failed", ex);
-            MessageBox.Show($"The booth couldn't start:\n\n{ex.Message}\n\nDetails are in the log folder.", "Booth",
+            MessageBox.Show($"The booth couldn't start:\n\n{ex.Message}\n\nDetails are in the log folder.", "snapYOshot",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
@@ -60,12 +60,12 @@ public partial class App : Application
 
     private async Task StartBoothAsync(List<string> args)
     {
-        DataRoot = Option(args, "--data") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Booth");
+        DataRoot = Option(args, "--data") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "snapYOshot");
         Directory.CreateDirectory(DataRoot);
         Log.Init(Path.Combine(DataRoot, "logs"));
         Log.Info($"Starting. Data folder: {DataRoot}");
 
-        Store = new SqliteBoothStore(Path.Combine(DataRoot, "booth.db"));
+        Store = new SqliteBoothStore(Path.Combine(DataRoot, "snapyoshot.db"));
         var folders = new EventFolders(Path.Combine(DataRoot, "events"));
         Folders = folders;
         await Store.MigrateAsync(folders.DataRoot);

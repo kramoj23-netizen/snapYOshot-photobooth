@@ -23,7 +23,7 @@ equivalent or dropped.
 | auth | operator PIN, PBKDF2-hashed in `app_settings` | the only "user" is you |
 | kiosk lock | topmost borderless window + low-level keyboard hook (Windows key, Alt+Tab, Alt+F4) + dedicated Windows account that signs in automatically and launches the app | an in-app lock covers the guests; the OS account covers everything else |
 | jobs | in-process `PeriodicTimer` services | no queue infrastructure for one machine |
-| logs | Serilog, rolling files in `%ProgramData%\Booth\logs` | needed when a camera drops at 11 pm |
+| logs | Serilog, rolling files in `%ProgramData%\snapYOshot\logs` | needed when a camera drops at 11 pm |
 | tests | xUnit; camera and printer behind interfaces with fakes | the session state machine can be tested with no hardware |
 | packaging | `dotnet publish` self-contained, single file, plus an Inno Setup installer | copy to the booth laptop, no runtime install |
 | payments, email, hosting | none | out of scope for an in-house, offline booth |

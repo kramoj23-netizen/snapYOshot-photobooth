@@ -6,7 +6,7 @@
   <Window.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Booth;component/Themes/Desk.xaml" />
+        <ResourceDictionary Source="/snapYOshot;component/Themes/Desk.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Window.Resources>

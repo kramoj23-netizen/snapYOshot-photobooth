@@ -5,7 +5,7 @@ namespace Booth.Devices.Windows;
 /// <summary>
 /// The parts of Canon's EDSDK this app uses, declared from Canon's public EDSDK headers.
 /// The SDK itself is NOT included: download it from Canon's developer programme (free, registration required)
-/// and copy EDSDK.dll and EdsImage.dll (64-bit) next to Booth.exe.
+/// and copy EDSDK.dll and EdsImage.dll (64-bit) next to snapYOshot.exe.
 ///
 /// UNTESTED: written without the SDK or a camera. Before trusting it, compare every declaration below with
 /// EDSDK.h / EDSDKTypes.h / EDSDKErrors.h from the SDK version you download, especially

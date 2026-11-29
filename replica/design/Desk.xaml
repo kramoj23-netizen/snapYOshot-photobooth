@@ -14,7 +14,7 @@
   <SolidColorBrush x:Key="Brush.Text" Color="{StaticResource Color.Text}" />
   <Color x:Key="Color.TextMuted">#59616C</Color>
   <SolidColorBrush x:Key="Brush.TextMuted" Color="{StaticResource Color.TextMuted}" />
-  <Color x:Key="Color.Accent">#2F3A48</Color>
+  <Color x:Key="Color.Accent">#8A4B00</Color>
   <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
   <Color x:Key="Color.OnAccent">#FFFFFF</Color>
   <SolidColorBrush x:Key="Brush.OnAccent" Color="{StaticResource Color.OnAccent}" />

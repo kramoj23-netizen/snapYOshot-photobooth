@@ -12,7 +12,7 @@ end).
    users → Add account → "I don't have this person's sign-in information" →
    "Add a user without a Microsoft account". Don't make it an administrator.
 2. Sign in as Booth once, so Windows sets up the profile.
-3. Make the app start on sign-in. Put a shortcut to `Booth.exe` in
+3. Make the app start on sign-in. Put a shortcut to `snapYOshot.exe` in
    `shell:startup` (Win+R, type `shell:startup`). If the data lives
    somewhere other than the default, add `--data D:\BoothData` to the
    shortcut.
@@ -31,19 +31,19 @@ end).
 | Windows Update restarting mid-event | Settings → Windows Update → Pause updates for the event week, and set Active hours to cover your event times. |
 | Sleep, screen off, screensaver | Settings → System → Power: Screen and sleep → Never (plugged in). Screensaver → None. |
 | USB power saving dropping the camera | Device Manager → Universal Serial Bus controllers → each USB Root Hub → Power Management → untick "Allow the computer to turn off this device". Also Power Options → USB selective suspend → Disabled. |
-| Antivirus or "Smart App Control" blocking Booth.exe | Run Booth.exe once at home and allow it, so it isn't blocked on site. |
+| Antivirus or "Smart App Control" blocking snapYOshot.exe | Run snapYOshot.exe once at home and allow it, so it isn't blocked on site. |
 | Display scaling | Keep 100% or 125%. The app scales itself, but very high scaling makes the operator screen cramped. |
 
 Windows also has a built-in kiosk feature, **Assigned Access**. On most
 editions it only runs Store apps or Edge, so this checklist uses the
 dedicated account instead. On Windows Enterprise or Education, **Shell
-Launcher** can make Booth.exe the only shell. That's the strongest option if
+Launcher** can make snapYOshot.exe the only shell. That's the strongest option if
 you have those editions.
 
 ## 3. The camera (Canon)
 
 1. Download EDSDK from Canon's developer programme. Registration is free.
-   Copy the 64-bit `EDSDK.dll` and `EdsImage.dll` next to `Booth.exe`.
+   Copy the 64-bit `EDSDK.dll` and `EdsImage.dll` next to `snapYOshot.exe`.
 2. On the camera:
    - Photo mode, not movie.
    - JPEG Large Fine, not RAW.

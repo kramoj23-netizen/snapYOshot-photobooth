@@ -398,7 +398,7 @@ public partial class DeskWindow : Window
         panel.Children.Add(_ui.Field("Type", kind).Panel);
         panel.Children.Add(_ui.Field("Webcam", device, "Used when the type is Webcam.").Panel);
         panel.Children.Add(_ui.Field("Canon model (optional)", canonName, "Part of the name, e.g. \"R8\", if more than one Canon is plugged in.").Panel);
-        panel.Children.Add(_ui.Muted("Canon needs EDSDK.dll and EdsImage.dll from Canon's developer site next to Booth.exe."));
+        panel.Children.Add(_ui.Muted("Canon needs EDSDK.dll and EdsImage.dll from Canon's developer site next to snapYOshot.exe."));
         var note = _ui.Ok();
         panel.Children.Add(_ui.Button("Save camera choice", "Primary", async (_, _) =>
         {
@@ -589,9 +589,9 @@ public partial class DeskWindow : Window
             panel.Children.Add(_ui.Button("Unlock now", "Primary", async (_, _) => { await App.Engine.UnlockAsync(); await ReloadAsync(); }));
             return panel;
         }
-        panel.Children.Add(_ui.Muted("Close the booth for a while: a break, changing paper, speeches. Guests see the message instead of Tap to start."));
-        var heading = _ui.Text("Heading", "Back soon", 360);
-        var message = _ui.Text("Message", "The photo booth is taking a short break.", 480);
+        panel.Children.Add(_ui.Muted("Close the booth for a while: a break, changing paper, speeches. Guests see the message instead of Tap to snap."));
+        var heading = _ui.Text("Heading", "Back in a snap", 360);
+        var message = _ui.Text("Message", "We're taking a quick break. Come back soon!", 480);
         var minutes = _ui.Text("Reopen after (minutes)", "0", 90);
         var (minutesField, minutesErr) = _ui.Field("Reopen by itself after (minutes)", minutes, "0 keeps it locked until you unlock it.");
         panel.Children.Add(_ui.Field("Heading", heading).Panel);

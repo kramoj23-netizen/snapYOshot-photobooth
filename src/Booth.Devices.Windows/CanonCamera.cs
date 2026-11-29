@@ -108,7 +108,7 @@ public sealed class CanonCamera : ICamera
         catch (DllNotFoundException)
         {
             SetStatus(CameraStatus.Error);
-            throw new IOException("Canon's EDSDK isn't installed: copy EDSDK.dll and EdsImage.dll next to Booth.exe.");
+            throw new IOException("Canon's EDSDK isn't installed: copy EDSDK.dll and EdsImage.dll next to snapYOshot.exe.");
         }
         catch
         {

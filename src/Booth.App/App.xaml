@@ -5,8 +5,8 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Booth;component/Themes/Shared.xaml" />
-        <ResourceDictionary Source="/Booth;component/Controls.xaml" />
+        <ResourceDictionary Source="/snapYOshot;component/Themes/Shared.xaml" />
+        <ResourceDictionary Source="/snapYOshot;component/Controls.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <BooleanToVisibilityConverter x:Key="BoolToVisible" />
     </ResourceDictionary>

@@ -42,7 +42,7 @@ public sealed class SessionEngine
         _camera.StatusChanged += (_, _) => { if (!IsRunning) _ = RefreshIdleAsync(); };
     }
 
-    public const string CameraProblem = "The camera is reconnecting. One moment, please.";
+    public const string CameraProblem = "The camera's waking up. One moment!";
     public const string NoEventProblem = "No event is running. Open the operator screen to start one.";
 
     private bool CameraUsable => _camera.Status is CameraStatus.Ready or CameraStatus.Busy;
@@ -134,7 +134,7 @@ public sealed class SessionEngine
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 OperatorAlert?.Invoke(this, $"Can't write to the photo folder {_folders.EventRoot(ev)}: {ex.Message}");
-                Release(new IdleState(ev.Name, "The booth can't save photos right now. Please ask the host."));
+                Release(new IdleState(ev.Name, "We can't save photos right now. Please grab the host."));
                 return false;
             }
 
@@ -227,8 +227,8 @@ public sealed class SessionEngine
             await SafeStatusAsync(session.Id, SessionStatus.Failed, ex.Message);
             OperatorAlert?.Invoke(this, $"Session failed: {ex.Message}");
             var guestMessage = ex is CaptureFailedException
-                ? "The camera didn't take that one. Please ask the host for help."
-                : "Something went wrong with your photos. Please ask the host for help.";
+                ? "The camera missed that one. Please grab the host."
+                : "Something went wrong with your photos. Please grab the host.";
             try
             {
                 for (int n = FailedScreenSeconds; n >= 1; n--)
@@ -301,14 +301,14 @@ public sealed class SessionEngine
             {
                 await _store.UpdatePrintJobAsync(job.Id, PrintStatus.Error, null, printerProblem, ct);
                 OperatorAlert?.Invoke(this, $"Printer: {printerProblem}");
-                return (0, "The printer needs the host. Your photo is saved.");
+                return (0, "The printer needs a hand from the host. Your photos are safe.");
             }
             var result = await _printer.SubmitAsync(new PrintRequest(path, copies, layout.WidthIn, layout.HeightIn, layout.PaperSizeName), ct);
             await _store.UpdatePrintJobAsync(job.Id, result.Status, result.WindowsJobId, result.Error, ct);
             if (result.Status == PrintStatus.Error)
             {
                 OperatorAlert?.Invoke(this, $"Printer: {result.Error}");
-                return (0, "The printer needs the host. Your photo is saved.");
+                return (0, "The printer needs a hand from the host. Your photos are safe.");
             }
             return (copies, null);
         }
@@ -316,7 +316,7 @@ public sealed class SessionEngine
         {
             await _store.UpdatePrintJobAsync(job.Id, PrintStatus.Error, null, ex.Message, CancellationToken.None);
             OperatorAlert?.Invoke(this, $"Printer: {ex.Message}");
-            return (0, "The printer needs the host. Your photo is saved.");
+            return (0, "The printer needs a hand from the host. Your photos are safe.");
         }
     }
 

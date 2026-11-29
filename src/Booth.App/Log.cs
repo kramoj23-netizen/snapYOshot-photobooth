@@ -24,7 +24,7 @@ public static class Log
         var line = $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss.fff zzz} {level} {message}{Environment.NewLine}";
         lock (Gate)
         {
-            try { File.AppendAllText(Path.Combine(_folder, $"booth-{DateTime.Now:yyyy-MM-dd}.log"), line); }
+            try { File.AppendAllText(Path.Combine(_folder, $"snapyoshot-{DateTime.Now:yyyy-MM-dd}.log"), line); }
             catch (IOException) { /* never crash the booth over a log line */ }
         }
     }

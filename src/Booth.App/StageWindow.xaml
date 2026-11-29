@@ -3,13 +3,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="clr-namespace:Booth.Core;assembly=Booth.Core"
         xmlns:app="clr-namespace:Booth.App"
-        Title="Booth" Width="1280" Height="720" WindowStartupLocation="CenterScreen"
+        Title="snapYOshot" Width="1280" Height="720" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Brush.Bg}" FontFamily="{DynamicResource Font.Sans}"
         KeyDown="OnKeyDown">
   <Window.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Booth;component/Themes/Stage.xaml" />
+        <ResourceDictionary Source="/snapYOshot;component/Themes/Stage.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <app:NullToCollapsedConverter x:Key="NullToCollapsed" />
       <app:PathToImageConverter x:Key="PathToImage" MaxWidth="1600" />
@@ -18,9 +18,9 @@
       <!-- S01 Welcome -->
       <DataTemplate DataType="{x:Type core:IdleState}">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="1600">
-          <TextBlock Style="{StaticResource StageText.Display}" Text="{Binding EventName, Mode=OneWay, TargetNullValue='Photo booth'}" />
-          <TextBlock Style="{StaticResource StageText.Lg}" Margin="0,24,0,72" Text="Strike a pose. We'll count you in." />
-          <Button Style="{StaticResource StageButton.Primary}" HorizontalAlignment="Center" Content="Tap to start"
+          <TextBlock Style="{StaticResource StageText.Display}" Text="{Binding EventName, Mode=OneWay, TargetNullValue='snapYOshot'}" />
+          <TextBlock Style="{StaticResource StageText.Lg}" Margin="0,24,0,72" Text="Grab your crew. We'll count you in." />
+          <Button Style="{StaticResource StageButton.Primary}" HorizontalAlignment="Center" Content="Tap to snap"
                   AutomationProperties.Name="Start a photo session"
                   Command="{Binding DataContext.StartCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
           <TextBlock Style="{StaticResource StageText.Body}" Margin="0,40,0,0" Foreground="{DynamicResource Brush.Warning}"
@@ -99,7 +99,7 @@
             </TextBlock>
             <Button Style="{StaticResource StageButton.Primary}" Margin="0,48,0,24" MinWidth="0" Content="Keep it"
                     Command="{Binding DataContext.KeepCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
-            <Button Style="{StaticResource StageButton.Secondary}" Content="Retake"
+            <Button Style="{StaticResource StageButton.Secondary}" Content="Try again"
                     Visibility="{Binding CanRetake, Converter={StaticResource BoolToVisible}}"
                     Command="{Binding DataContext.RetakeCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
             <TextBlock Style="{StaticResource StageText.Body}" TextAlignment="Left" Margin="0,32,0,0">
@@ -112,8 +112,8 @@
       <!-- S05 Composing -->
       <DataTemplate DataType="{x:Type core:ComposingState}">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-          <TextBlock Style="{StaticResource StageText.Display}" Text="Building your print…" />
-          <TextBlock Style="{StaticResource StageText.Lg}" Margin="0,24,0,0" Text="Just a moment." />
+          <TextBlock Style="{StaticResource StageText.Display}" Text="Making your print…" />
+          <TextBlock Style="{StaticResource StageText.Lg}" Margin="0,24,0,0" Text="Almost there." />
         </StackPanel>
       </DataTemplate>
 
@@ -127,14 +127,14 @@
           <Image Source="{Binding DataContext.Composite, RelativeSource={RelativeSource AncestorType=Window}}" Stretch="Uniform"
                  AutomationProperties.Name="Your finished print" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="64,0,0,0">
-            <TextBlock Style="{StaticResource StageText.Xl}" TextAlignment="Left" Text="Looking good!" />
+            <TextBlock Style="{StaticResource StageText.Xl}" TextAlignment="Left" Text="Nailed it!" />
             <TextBlock Style="{StaticResource StageText.Lg}" TextAlignment="Left" Margin="0,16,0,0" Text="Printing…"
                        Visibility="{Binding IsPrinting, Converter={StaticResource BoolToVisible}}" />
             <TextBlock Style="{StaticResource StageText.Body}" TextAlignment="Left" Margin="0,16,0,0" Foreground="{DynamicResource Brush.Warning}"
                        Text="{Binding PrintProblem, Mode=OneWay}" Visibility="{Binding PrintProblem, Converter={StaticResource NullToCollapsed}}" />
 
             <StackPanel Margin="0,48,0,0" Visibility="{Binding GuestCopiesLeft, Converter={StaticResource PositiveToVisible}}">
-              <TextBlock Style="{StaticResource StageText.Body}" TextAlignment="Left" Text="Want more copies?" />
+              <TextBlock Style="{StaticResource StageText.Body}" TextAlignment="Left" Text="Copies for the crew?" />
               <StackPanel Orientation="Horizontal" Margin="0,16,0,24">
                 <Button Style="{StaticResource StageButton.Secondary}" MinWidth="112" Content="−" AutomationProperties.Name="Fewer copies"
                         Command="{Binding DataContext.FewerCopiesCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
@@ -179,7 +179,7 @@
       <!-- Something went wrong -->
       <DataTemplate DataType="{x:Type core:FailedState}">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="1500">
-          <TextBlock Style="{StaticResource StageText.Display}" Text="That didn't work" />
+          <TextBlock Style="{StaticResource StageText.Display}" Text="Oops, that one didn't take" />
           <TextBlock Style="{StaticResource StageText.Lg}" Margin="0,24,0,0" Text="{Binding GuestMessage, Mode=OneWay}" />
           <TextBlock Style="{StaticResource StageText.Body}" Margin="0,48,0,0">
             <Run Text="Back to the start in " /><Run Text="{Binding SecondsLeft, Mode=OneWay}" /><Run Text=" s" />

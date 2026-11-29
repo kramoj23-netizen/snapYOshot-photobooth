@@ -1,4 +1,4 @@
-# Booth
+# snapYOshot photo booth
 
 An in-house photo booth app for Windows. A guest taps the screen, poses for
 1 to 4 shots, and gets a printed layout. Planning documents are in `replica/`.
@@ -13,12 +13,12 @@ dotnet run --project src/Booth.App -- --windowed --camera fake --print-to-folder
 ```
 
 That starts the booth in a window, using the test camera, and saves "prints"
-to `%ProgramData%\Booth\printed`. Remove the flags as your hardware comes online:
+to `%ProgramData%\snapYOshot\printed`. Remove the flags as your hardware comes online:
 
 | flag | does |
 | --- | --- |
 | `--windowed` | a normal window instead of a locked full screen; Esc closes it |
-| `--camera fake` / `webcam` / `canon` | the test camera, the first webcam, or a Canon over USB (needs Canon's EDSDK DLLs next to Booth.exe) |
+| `--camera fake` / `webcam` / `canon` | the test camera, the first webcam, or a Canon over USB (needs Canon's EDSDK DLLs next to snapYOshot.exe) |
 | `--printer "DNP DS620"` | a Windows printer by name (default: the Windows default printer) |
 | `--print-to-folder` | no printer: copy prints into a folder |
 | `--data D:\BoothData` | where the database and event folders live |

@@ -5,7 +5,8 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <AssemblyName>Booth</AssemblyName>
+    <AssemblyName>snapYOshot</AssemblyName>
+    <Product>snapYOshot</Product>
     <RootNamespace>Booth.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
