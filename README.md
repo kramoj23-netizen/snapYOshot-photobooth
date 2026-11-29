@@ -18,14 +18,15 @@ to `%ProgramData%\Booth\printed`. Remove the flags as your hardware comes online
 | flag | does |
 | --- | --- |
 | `--windowed` | a normal window instead of a locked full screen; Esc closes it |
-| `--camera fake` / `--camera webcam` | the test camera, or the first webcam |
+| `--camera fake` / `webcam` / `canon` | the test camera, the first webcam, or a Canon over USB (needs Canon's EDSDK DLLs next to Booth.exe) |
 | `--printer "DNP DS620"` | a Windows printer by name (default: the Windows default printer) |
 | `--print-to-folder` | no printer: copy prints into a folder |
 | `--data D:\BoothData` | where the database and event folders live |
 | `--design` | the design-check window with every control in both themes |
 
 The operator screen opens with **five taps in the top-left corner** (or F12).
-Set a PIN under Security before your first event.
+Set a PIN under Security before your first event. Set up the laptop with
+`replica/kiosk-setup.md`.
 
 ## Run the tests (any OS)
 
@@ -50,7 +51,7 @@ src/Booth.Devices         test camera, folder printer, webcam (FlashCap)
 src/Booth.Devices.Windows Windows driver printer
 src/Booth.App             WPF app: guest screens, operator screens, design check
 src/Booth.Cli             headless booth for demos and soak tests
-tests/Booth.Tests         24 tests on a simulated clock
+tests/Booth.Tests         67 tests on a simulated clock
 replica/                  recon, architecture, design tokens, feature matrix, build log
 ```
 

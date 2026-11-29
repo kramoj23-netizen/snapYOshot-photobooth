@@ -1,5 +1,44 @@
 # Build log
 
+## Milestone 2: 2026-11-29
+
+This was also built in the Linux cloud session, because no Windows machine
+was connected. The engine pieces are tested (67 tests, stable over repeated
+runs). Everything that needs Windows or hardware compiles but **has not run**.
+
+Parity is **60.2 / 100** (it was 51.6). 9 of 20 must-haves are done and the
+other 11 are partial, so every must-have is now at least built. Most of the
+partial ones only need a successful Windows pass of `test-plan.md`.
+
+| ID | status | what's new | still missing |
+| --- | --- | --- | --- |
+| S08 Lock | partial (engine tested) | heading, message, auto-unlock, "Host" button to unlock; operator page | Windows run |
+| S09 Events | partial | rename; delete (type the name to confirm; removes the folder); new events copy the running event's layouts and settings | Windows run |
+| S10 Capture | partial | fully editable, with per-field errors that match the database limits | Windows run |
+| S11 Layouts | partial (rules tested) | list (on/off, edit, duplicate, delete); editor with drag, resize, exact sizes, rotation, Turn, aspect presets, snapping, layer and shot order, overlay import with a size check, paper size per layout, print preview; keys: arrows, Shift+arrows, Delete, Ctrl+D | Windows run; a rotate handle (rotation is typed for now) |
+| S13 Camera | partial | Canon / webcam choice, test shot, live status in the header | Windows run; switching cameras needs an app restart |
+| S14 Printing | partial | printer choice, status check, test print per layout | real printer; switching printers needs an app restart |
+| S15 Security | partial | keyboard lock explained | Windows run |
+| S16 Gallery | partial | thumbnails, reprint | Windows run |
+| Canon camera | written, untested | EDSDK on its own thread with a message pump; shutter with AF; download to PC; live view; disconnect event; "extend shut-down timer" | EDSDK DLLs, a camera, and a check of every declaration against Canon's headers (see Edsdk.cs) |
+| Camera watchdog | tested | reconnects with 1/2/5/10 s backoff; one alert when the camera is lost, one when it's back; Start refused with "one moment" meanwhile | |
+| Printer health | tested (engine) | the Windows queue is checked before every job; no job is sent to a printer that says it's out of paper | what each dye-sub driver actually reports |
+| Recovery | tested | sessions interrupted after every photo are rebuilt (not printed) for reprint | |
+| Kiosk lock | written, untested | blocks the Windows keys, Alt+Tab, Alt+Esc, Ctrl+Esc and Alt+F4; off while the operator screen is open; `kiosk-setup.md` for what an app can't block | Windows run |
+| Migration 002 | tested | paper size per layout; a milestone 1 database upgrades in place | |
+
+### Bigger than it looked
+
+- **The Canon SDK.** EDSDK only delivers its events through a Windows
+  message loop on the thread that started it, so the adapter runs its own
+  thread with a dispatcher. The size field of one structure changed between
+  SDK versions, which is a classic crash cause. It's flagged in `Edsdk.cs`.
+- **Switching camera or printer at runtime.** The engine holds both, so the
+  choice is saved and applies on the next start. Hot-swapping is possible
+  later.
+
+## Milestone 1
+
 Milestone 1 (the vertical slice) was built on 2026-11-29 in a Linux cloud
 session. Everything outside WPF is built and tested here. The WPF app
 **compiles** here but has **not been run**: WPF needs Windows. Treat every

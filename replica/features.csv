@@ -1,5 +1,5 @@
 feature,area,priority,original,clone,notes
-Run full screen as a kiosk on Windows,kiosk,must,yes,partial,original also blocks the Windows key from v7.47; full screen + always on top; Windows key/Alt+Tab blocking not yet; UI untested on Windows
+Run full screen as a kiosk on Windows,kiosk,must,yes,partial,"original also blocks the Windows key from v7.47; full screen + always on top; Windows key/Alt+Tab blocking not yet; UI untested on Windows; M2: keyboard hook (Win keys, Alt+Tab, Alt+Esc, Ctrl+Esc, Alt+F4) + kiosk-setup.md; untested on Windows"
 PIN required to leave full screen or open settings,kiosk,must,yes,partial,"PIN (PBKDF2, 5 tries then 60 s lockout) guards the operator screen; leaving the app goes through it"
 Tap-to-start welcome screen with custom background,guest session,must,yes,partial,Screen Editor > Welcome; S01 built; custom background waits for the screen editor
 Live view from the camera on screen during the session,guest session,must,yes,partial,test camera and webcam; frame dropping so it never lags; untested on Windows
@@ -9,31 +9,31 @@ Number of photos per session follows the chosen layout (1 to 4),guest session,mu
 Review each shot for a set number of seconds,guest session,must,yes,yes,Capture Settings review time; S04; engine tested
 Retake the previous photo (not the whole session),guest session,should,yes,yes,retake button that restarts the timer for the previous photo; per-session limit; old take kept on disk; engine tested
 Compose the photos into the print layout automatically,layout,must,yes,yes,"SkiaSharp at 300 dpi; cover crop, rotation, mirror, EXIF; tested"
-Print layout editor: background/overlay image plus photo placeholders,layout,must,yes,no,Settings > Print Layout
-Placeholders: move/resize/type exact size/rotate/horizontal or vertical,layout,must,yes,no,
-Placeholder layer order duplicate delete,layout,should,yes,no,
-Layout sizes 4x6 and 2x6 strip (two strips cut from 4x6),layout,must,unknown,partial,confirm strip/cut support from your own copy; custom sizes up to 8x10 on Pro listing; compositor and seed layouts done and tested; picking the printer's cut paper size comes with S14
-Change layout background colour,layout,could,yes,partial,dashboard release 2026-10-05; compositor + schema; no UI yet
-Import layout from a PNG overlay with transparent holes,layout,should,yes,partial,dashboard auto-detects PNG placeholders; compositor draws the overlay; no import UI yet
+Print layout editor: background/overlay image plus photo placeholders,layout,must,yes,partial,Settings > Print Layout; M2: S11 editor built; rules tested in LayoutDraft; UI untested on Windows
+Placeholders: move/resize/type exact size/rotate/horizontal or vertical,layout,must,yes,partial,"M2: drag, resize handle, exact values, rotation, Turn, aspect presets, snapping; rules tested; UI untested"
+Placeholder layer order duplicate delete,layout,should,yes,partial,"M2: forward/backward, duplicate, delete, shot order; rules tested; UI untested"
+Layout sizes 4x6 and 2x6 strip (two strips cut from 4x6),layout,must,unknown,partial,"confirm strip/cut support from your own copy; custom sizes up to 8x10 on Pro listing; compositor and seed layouts done and tested; picking the printer's cut paper size comes with S14; M2: paper size per layout (2-inch cut picked from the driver's list), test print; untested on a real printer"
+Change layout background colour,layout,could,yes,partial,dashboard release 2026-10-05; compositor + schema; no UI yet; M2: in the editor; untested UI
+Import layout from a PNG overlay with transparent holes,layout,should,yes,partial,dashboard auto-detects PNG placeholders; compositor draws the overlay; no import UI yet; M2: import with size check; untested UI
 Choose a layout at the start screen when an event has several,guest session,could,yes,no,Choose a Template start screen exists
 Print automatically at the end of a session with N copies,printing,must,yes,partial,works with the folder printer (tested); Windows printer written but untested on hardware
 Guest chooses number of copies with an operator max,printing,should,unknown,yes,confirm in your copy; capped at the max; engine tested; UI untested on Windows
 Print button on the end screen,printing,must,yes,yes,S06
 Secondary printer per layout,printing,could,yes,no,
-Printer status/errors shown to the operator (out of paper/ribbon),printing,should,unknown,partial,submit errors raise operator alerts; spooler status polling not yet
+Printer status/errors shown to the operator (out of paper/ribbon),printing,should,unknown,partial,"submit errors raise operator alerts; spooler status polling not yet; M2: Windows queue status checked before each job, operator alert; engine tested with a simulated problem; real driver reporting varies"
 End screen that returns to start after a timeout,guest session,must,unknown,yes,confirm timeout setting; with a one-time More time; engine tested
-Canon DSLR/mirrorless tethering with live view,camera,must,yes,no,Canon EDSDK under your own developer agreement
+Canon DSLR/mirrorless tethering with live view,camera,must,yes,partial,"Canon EDSDK under your own developer agreement; M2: EDSDK adapter written (shutter, live view, download to PC, disconnect event); untested, needs EDSDK DLLs and a camera"
 Webcam support,camera,must,yes,partial,good fallback and dev camera; FlashCap adapter compiles; untested with a real webcam
 Nikon tethering,camera,could,yes,no,only if you own a Nikon
 Sony tethering,camera,could,yes,no,only if you own a Sony
 Mirror the live view (but not the saved photo),camera,should,unknown,yes,separate settings for live view and saved photo; compositor tested
-Events: create rename delete select,events,must,yes,partial,Event Management screen; create and select in UI; rename in store only; delete not yet
+Events: create rename delete select,events,must,yes,partial,Event Management screen; create and select in UI; rename in store only; delete not yet; M2: all four in the UI (delete needs the name typed); store tested; UI untested
 Each event saves originals and composed prints in its own folder,events,must,unknown,yes,folder/naming rules not documented publicly; events/{date}_{name}/originals and prints
 Event names with any characters,events,could,yes,yes,v8.1.24; safe folder names; tested
-Gallery of past sessions with reprint,operator,should,yes,partial,Browse button on start screen; list of sessions with status and prints; reprint not yet
-Lock screen with custom message and auto-unlock countdown,operator,should,yes,no,Tools > lock screen
+Gallery of past sessions with reprint,operator,should,yes,partial,Browse button on start screen; list of sessions with status and prints; reprint not yet; M2: thumbnails and reprint; untested UI
+Lock screen with custom message and auto-unlock countdown,operator,should,yes,partial,"Tools > lock screen; M2: engine tested (lock, auto-unlock, early unlock); S08 screen and operator page untested"
 Screen Editor for welcome/capture/sharing screens,branding,should,yes,no,Settings > Screen Editor
-Survive camera disconnect mid-session without crashing,reliability,must,yes,partial,"recent releases fix Canon reliability; one retry, then a friendly failure screen and back to start; no reconnect watchdog yet"
+Survive camera disconnect mid-session without crashing,reliability,must,yes,yes,"recent releases fix Canon reliability; one retry, then a friendly failure screen and back to start; no reconnect watchdog yet; M2: watchdog reconnects with backoff; start refused with a message meanwhile; tested with simulated drops; real Canon disconnect untested"
 Email sharing,sharing,could,yes,no,outside the chosen slice
 SMS sharing,sharing,could,yes,no,outside the chosen slice
 QR code to download,sharing,could,unknown,no,outside the chosen slice

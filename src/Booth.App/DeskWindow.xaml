@@ -59,6 +59,7 @@
         <ListBoxItem Tag="S14" Content="Printing" />
         <ListBoxItem Tag="S15" Content="Security" />
         <ListBoxItem Tag="S16" Content="Gallery" />
+        <ListBoxItem Tag="S08" Content="Lock the booth" />
         <ListBoxItem Tag="Alerts" Content="Alerts" />
       </ListBox>
     </DockPanel>

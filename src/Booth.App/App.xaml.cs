@@ -13,7 +13,7 @@ namespace Booth.App;
 /// Composition root. Command line:
 ///   --design             open the design-check window instead of the booth
 ///   --windowed           don't go full screen (development)
-///   --camera fake|webcam pick the camera (default: the saved setting, else webcam, else the test camera)
+///   --camera fake|webcam|canon  pick the camera (default: the saved setting; see Operator > Camera)
 ///   --printer "Name"     a Windows printer (default: the saved setting, else the Windows default printer)
 ///   --print-to-folder    "print" into a folder instead of a printer
 ///   --data "D:\Booth"    where the database and event folders live (default: %ProgramData%\Booth)
@@ -25,6 +25,8 @@ public partial class App : Application
     public static SessionEngine Engine { get; private set; } = null!;
     public static ICamera Camera { get; private set; } = null!;
     public static IPrinter Printer { get; private set; } = null!;
+    public static CameraWatchdog? Watchdog { get; private set; }
+    public static EventFolders Folders { get; private set; } = null!;
     public static List<string> StartupAlerts { get; } = [];
 
     /// <summary>Set only when the operator chose "Close the app" behind the PIN. Until then the full-screen booth refuses to close.</summary>
@@ -65,10 +67,14 @@ public partial class App : Application
 
         Store = new SqliteBoothStore(Path.Combine(DataRoot, "booth.db"));
         var folders = new EventFolders(Path.Combine(DataRoot, "events"));
+        Folders = folders;
         await Store.MigrateAsync(folders.DataRoot);
         if (await Store.SeedDemoIfEmptyAsync()) Log.Info("Seeded the demo event.");
-        int recovered = await Store.RecoverAsync();
-        if (recovered > 0) StartupAlerts.Add($"{recovered} session(s) were interrupted when the app last closed. Their photos are kept.");
+        var recovered = await Recovery.RunAsync(Store, new Compositor(), folders);
+        if (recovered.Rebuilt > 0)
+            StartupAlerts.Add($"{recovered.Rebuilt} session(s) were interrupted after every photo was taken. Their prints were rebuilt; reprint them from the gallery.");
+        if (recovered.Incomplete > 0)
+            StartupAlerts.Add($"{recovered.Incomplete} session(s) were interrupted before all photos were taken. Their photos are kept.");
 
         var saved = await Store.GetAppSettingsAsync();
         Camera = await ConnectCameraAsync(Option(args, "--camera") ?? saved.CameraKind, saved.CameraId);
@@ -77,37 +83,40 @@ public partial class App : Application
 
         Engine = new SessionEngine(Store, Camera, Printer, new Compositor(), folders);
         Engine.OperatorAlert += (_, msg) => Log.Warn(msg);
+        Watchdog = new CameraWatchdog(Camera);
+        Watchdog.OperatorAlert += (_, msg) => Log.Warn(msg);
 
         var stage = new StageWindow(new StageViewModel(Engine, Camera, Store), fullScreen: !args.Contains("--windowed"));
         MainWindow = stage;
         stage.Show();
         await Engine.RefreshIdleAsync();
-        try { await Camera.StartLiveViewAsync(); }
-        catch (Exception ex) { StartupAlerts.Add($"Live view didn't start: {ex.Message}"); }
+        if (Camera.Status == CameraStatus.Ready)
+        {
+            try { await Camera.StartLiveViewAsync(); }
+            catch (Exception ex) { stage.ViewModel.AddAlert($"Live view didn't start: {ex.Message}"); }
+        }
+        Watchdog.OperatorAlert += (_, msg) => Current.Dispatcher.BeginInvoke(() => stage.ViewModel.AddAlert(msg));
+        Watchdog.Start(); // from here on, a dropped camera is reconnected automatically
     }
 
     private static async Task<ICamera> ConnectCameraAsync(string kind, string? id)
     {
-        if (kind == "fake")
+        ICamera camera = kind switch
         {
-            var fake = new FakeCamera();
-            await fake.ConnectAsync();
-            return fake;
-        }
+            "fake" => new FakeCamera(),
+            "canon" => new CanonCamera(id),
+            _ => new WebcamCamera(id),
+        };
         try
         {
-            var webcam = new WebcamCamera(id);
-            await webcam.ConnectAsync();
-            return webcam;
+            await camera.ConnectAsync();
         }
         catch (Exception ex)
         {
-            // Canon support arrives in milestone 2. Until a camera works, the booth still runs on the test camera.
-            StartupAlerts.Add($"No camera: {ex.Message} Using the test camera instead.");
-            var fake = new FakeCamera();
-            await fake.ConnectAsync();
-            return fake;
+            // Not fatal: the booth starts with "camera reconnecting" and the watchdog keeps trying.
+            StartupAlerts.Add($"Camera not connected yet: {ex.Message}");
         }
+        return camera;
     }
 
     private static IPrinter PickPrinter(List<string> args, string? savedName)
@@ -145,6 +154,7 @@ public partial class App : Application
         try
         {
             Engine?.Cancel();
+            if (Watchdog != null) await Watchdog.DisposeAsync();
             if (Camera != null) await Camera.DisposeAsync();
         }
         catch (Exception ex) { Log.Error("Shutdown", ex); }

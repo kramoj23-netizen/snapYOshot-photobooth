@@ -15,7 +15,7 @@ skill's web defaults are adapted:
 
 Status: ✅ automated and passing · 🖐 manual on Windows (not run yet) · — not applicable
 
-Run 2026-11-29 on `62c7b1a`: **44 automated cases, 44 passed, 0 failed.**
+Run 2026-11-29 (milestone 2): **67 automated cases, 67 passed, 0 failed**, stable over 4 runs.
 Manual: 0 of 31 run (needs Windows).
 
 ## F01 Guest takes a photo session
@@ -72,7 +72,35 @@ Manual: 0 of 31 run (needs Windows).
 
 ## F04 Operator pauses the booth
 
-Not built yet (S08). The cases get written with the feature.
+| case | what | expected | status |
+| --- | --- | --- | --- |
+| F04-H1 | lock with a message | guests see it; Start does nothing | ✅ `Locked_booth_shows_the_message...` |
+| F04-H2 | auto-unlock after N minutes | reopens by itself, not before | ✅ `Auto_unlock_reopens...` |
+| F04-E1 | unlock early, then lock again with no timer | the old timer doesn't reopen the new lock | ✅ `An_early_manual_unlock...` |
+| F04-N1 | lock during a session | refused with a message | ✅ `Cannot_lock_in_the_middle...` |
+| F04-E2 | camera status changes while locked | stays locked | ✅ |
+
+## Milestone 2 additions
+
+| case | what | expected | status |
+| --- | --- | --- | --- |
+| F01-N5 | camera drops during a countdown | back before the shot; session finishes; operator told lost and back | ✅ |
+| F01-N6 | camera still gone at the shot | session Failed; start screen says "one moment"; booth recovers when the camera returns | ✅ |
+| F01-N7 | camera gone between sessions | Start refused with a message | ✅ |
+| F01-N8 | printer reports out of paper | no job sent; guest told gently; operator alerted; job recorded as error | ✅ |
+| F01-H5 | layout has a paper size | the printer receives it | ✅ |
+| F01-E13 | crash after all photos were taken | print rebuilt at the next start, available for reprint | ✅ |
+| F03-H3 | layout editor rules | 4-slot limit, renumbering, snapping, clamping, rotation, orientation, layer and shot order, presets, overlay check, round trip | ✅ 10 tests |
+| F03-H4 | delete an event | records removed; the running event can't be deleted | ✅ store; 🖐 folder removal and the typed confirmation |
+| F03-E4 | a milestone 1 database | upgrades in place, data kept | ✅ |
+
+Manual pass additions (Windows): 32. Build a strip layout in the editor:
+drag, resize, arrows, Ctrl+D, Delete, overlay import, preview. 33. Choose the
+2-inch-cut paper size and print a test page. 34. Lock with a 1-minute
+auto-unlock and watch it reopen. 35. Reprint from the gallery. 36. Rename an
+event, then delete another (type its name). 37. Unplug the Canon mid-countdown
+and plug it back in. 38. With no EDSDK DLLs, the booth starts and says what's
+missing.
 
 ## F05 Operator reviews and reprints
 

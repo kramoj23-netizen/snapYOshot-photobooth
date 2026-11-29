@@ -11,6 +11,9 @@ public partial class StageWindow : Window
     private readonly Queue<DateTime> _taps = new();
     private readonly StageViewModel _vm;
     private readonly bool _fullScreen;
+    private KioskKeyboard? _keys;
+
+    public StageViewModel ViewModel => _vm;
 
     public StageWindow(StageViewModel vm, bool fullScreen)
     {
@@ -33,7 +36,10 @@ public partial class StageWindow : Window
             ResizeMode = ResizeMode.NoResize;
             WindowState = WindowState.Maximized;
             Topmost = true;
+            Loaded += (_, _) => _keys = new KioskKeyboard();
         }
+        Closed += (_, _) => _keys?.Dispose();
+        vm.OperatorRequested += (_, _) => _ = OpenOperatorAsync();
     }
 
     private void OnCornerTapped(object sender, MouseButtonEventArgs e)
@@ -64,9 +70,13 @@ public partial class StageWindow : Window
             if (pin.ShowDialog() != true) return;
         }
         Topmost = false;
+        // The operator may need Alt+Tab or the Windows key while setting up.
+        _keys?.Dispose();
+        _keys = null;
         var desk = new DeskWindow(_vm) { Owner = this };
         desk.ShowDialog();
         Topmost = _fullScreen;
+        if (_fullScreen) _keys = new KioskKeyboard();
         await _vm.RefreshIdleAsync();
     }
 }

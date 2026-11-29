@@ -160,6 +160,22 @@
         </Grid>
       </DataTemplate>
 
+      <!-- S08 Locked by the operator -->
+      <DataTemplate DataType="{x:Type core:LockedState}">
+        <Grid>
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="1500">
+            <TextBlock Style="{StaticResource StageText.Display}" Text="{Binding Heading, Mode=OneWay}" />
+            <TextBlock Style="{StaticResource StageText.Lg}" Margin="0,24,0,0" Text="{Binding Message, Mode=OneWay}" />
+            <TextBlock Style="{StaticResource StageText.Body}" Margin="0,48,0,0"
+                       Text="{Binding DataContext.LockCountdown, Mode=OneWay, RelativeSource={RelativeSource AncestorType=Window}}"
+                       Visibility="{Binding DataContext.LockCountdown, Converter={StaticResource NullToCollapsed}, RelativeSource={RelativeSource AncestorType=Window}}" />
+          </StackPanel>
+          <Button Style="{StaticResource StageButton.Quiet}" MinWidth="0" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                  Margin="{DynamicResource Pad.32}" Content="Host" AutomationProperties.Name="Operator: unlock the booth"
+                  Command="{Binding DataContext.OperatorCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+        </Grid>
+      </DataTemplate>
+
       <!-- Something went wrong -->
       <DataTemplate DataType="{x:Type core:FailedState}">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="1500">

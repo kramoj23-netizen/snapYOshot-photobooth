@@ -43,6 +43,8 @@ public sealed class StageViewModel : INotifyPropertyChanged
         MoreTimeCommand = new RelayCommand(() => engine.Send(new GuestCommand.MoreTime()));
         FewerCopiesCommand = new RelayCommand(() => Copies--, () => Copies > 1);
         MoreCopiesCommand = new RelayCommand(() => Copies++, () => State is FinishedState f && Copies < f.GuestCopiesLeft);
+        OperatorCommand = new RelayCommand(() => OperatorRequested?.Invoke(this, EventArgs.Empty));
+        _lockTimer.Tick += (_, _) => UpdateLockCountdown();
 
         engine.StateChanged += (_, s) => Application.Current.Dispatcher.BeginInvoke(() => State = s);
         engine.OperatorAlert += (_, a) => Application.Current.Dispatcher.BeginInvoke(() => AddAlert(a));
@@ -70,6 +72,7 @@ public sealed class StageViewModel : INotifyPropertyChanged
             }
             OnChanged();
             OnChanged(nameof(IsLiveViewVisible));
+            UpdateLockCountdown();
             CommandManager.InvalidateRequerySuggested();
         }
     }
@@ -93,6 +96,30 @@ public sealed class StageViewModel : INotifyPropertyChanged
     public ICommand MoreTimeCommand { get; }
     public ICommand FewerCopiesCommand { get; }
     public ICommand MoreCopiesCommand { get; }
+    public ICommand OperatorCommand { get; }
+
+    /// <summary>The lock screen's small operator button: the window opens the PIN prompt.</summary>
+    public event EventHandler? OperatorRequested;
+
+    /// <summary>"Back in 12 min" on the lock screen, refreshed every second.</summary>
+    public string? LockCountdown { get => _lockCountdown; private set { _lockCountdown = value; OnChanged(); } }
+    private string? _lockCountdown;
+    private readonly System.Windows.Threading.DispatcherTimer _lockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+
+    private void UpdateLockCountdown()
+    {
+        if (State is not LockedState { UnlockAt: { } at })
+        {
+            LockCountdown = null;
+            _lockTimer.Stop();
+            return;
+        }
+        var left = at - DateTimeOffset.UtcNow;
+        LockCountdown = left <= TimeSpan.Zero ? "Opening…"
+            : left.TotalMinutes >= 1 ? $"Back in {Math.Ceiling(left.TotalMinutes):0} min"
+            : $"Back in {Math.Ceiling(left.TotalSeconds):0} s";
+        if (!_lockTimer.IsEnabled) _lockTimer.Start();
+    }
 
     public void AddAlert(string message)
     {

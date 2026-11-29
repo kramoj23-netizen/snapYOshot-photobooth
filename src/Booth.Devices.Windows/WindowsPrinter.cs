@@ -10,9 +10,36 @@ namespace Booth.Devices.Windows;
 /// chosen once on the operator's print settings screen.
 /// UNTESTED ON HARDWARE: written on Linux. Test with your printer and "Microsoft Print to PDF" first.
 /// </summary>
-public sealed class WindowsPrinter(string printerName, string? defaultPaperSizeName = null) : IPrinter
+public sealed class WindowsPrinter(string printerName, string? defaultPaperSizeName = null) : IPrinter, IPrinterHealth
 {
     public string Name => printerName;
+
+    /// <summary>
+    /// Asks the Windows print queue whether the printer can print right now. Dye-sub drivers vary in what they report
+    /// (many report "offline" and "out of paper" but not ribbon). Returns null when ready or when the queue can't be read,
+    /// so a printer that reports nothing is never blocked.
+    /// </summary>
+    public Task<string?> GetProblemAsync(CancellationToken ct = default) => Task.Run(() =>
+    {
+        try
+        {
+            using var server = new System.Printing.LocalPrintServer();
+            using var queue = server.GetPrintQueue(printerName);
+            queue.Refresh();
+            if (queue.IsOffline || queue.IsNotAvailable) return "The printer is off or unplugged.";
+            if (queue.IsOutOfPaper) return "The printer is out of paper.";
+            if (queue.IsPaperJammed) return "Paper jam.";
+            if (queue.IsDoorOpened) return "The printer door is open.";
+            if (queue.HasPaperProblem) return "The printer has a paper problem.";
+            if (queue.IsOutOfMemory) return "The printer is out of memory.";
+            if (queue.NeedUserIntervention || queue.IsInError) return "The printer needs attention (check the ribbon and paper).";
+            return (string?)null;
+        }
+        catch (Exception ex) when (ex is System.Printing.PrintQueueException or System.Printing.PrintServerException or InvalidOperationException)
+        {
+            return null;
+        }
+    }, ct);
 
     public static IReadOnlyList<string> ListPrinters() => PrinterSettings.InstalledPrinters.Cast<string>().ToList();
 
