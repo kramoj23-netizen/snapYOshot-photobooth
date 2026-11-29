@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Booth design check</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: #888; }
+  .panel { padding: var(--space-48); }
+  .panel h1 { font: 600 14px/20px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 var(--space-24); opacity: .7; }
+  [data-theme] { background: var(--color-bg); color: var(--color-text); }
+  .row { display: flex; gap: var(--space-32); align-items: flex-start; flex-wrap: wrap; margin-bottom: var(--space-48); }
+  .label { font: 500 14px/20px var(--font-sans); color: var(--color-text-muted); margin-bottom: var(--space-8); }
+
+  /* stage */
+  .s-btn { font: var(--type-lg); min-height: var(--target-stage-min); padding: 0 48px; border-radius: var(--radius-xl); border: 0; cursor: pointer; }
+  .s-btn.primary { background: var(--color-accent); color: var(--color-on-accent); min-height: var(--target-stage-primary); min-width: 480px; }
+  .s-btn.secondary { background: var(--color-surface); color: var(--color-text); border: 2px solid var(--color-border-input); }
+  .s-btn.quiet { background: none; color: var(--color-text-muted); }
+  .s-btn.focus { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .s-btn[disabled] { opacity: .4; }
+  .live { position: relative; width: 720px; aspect-ratio: 3/2; border-radius: var(--radius-lg); overflow: hidden;
+          background: linear-gradient(135deg, #3a4150, #6a5a4a 60%, #2a2f38); }
+  .digit { position: absolute; inset: 0; display: grid; place-items: center; }
+  .digit span { font: var(--type-countdown); background: rgba(0,0,0,.4); border-radius: var(--radius-pill); padding: 0 72px; font-size: 220px; line-height: 260px; }
+  .dots { display: flex; gap: var(--space-16); position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); }
+  .dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--color-border-input); }
+  .dot.on { background: var(--color-text); border-color: var(--color-text); }
+  .ring { width: 112px; height: 112px; border-radius: 50%; background: conic-gradient(var(--color-text-muted) 0 65%, var(--color-border) 65% 100%);
+          display: grid; place-items: center; }
+  .ring::after { content: "3"; width: 100px; height: 100px; border-radius: 50%; background: var(--color-bg); display: grid; place-items: center; font: var(--type-body); }
+  .stepper { display: flex; align-items: center; gap: var(--space-24); }
+  .stepper .s-btn { min-width: 112px; padding: 0; }
+  .stepper b { font: var(--type-xl); min-width: 80px; text-align: center; }
+  .pin { display: grid; grid-template-columns: repeat(3, 112px); gap: var(--space-16); }
+  .pin .s-btn { padding: 0; min-width: 0; font: var(--type-lg); }
+  .pindots { display: flex; gap: 16px; justify-content: center; margin-bottom: 24px; }
+  .pindots i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--color-text); }
+  .pindots i.on { background: var(--color-text); }
+  .msg h2 { font: var(--type-display); margin: 0; font-size: 96px; line-height: 104px; }
+  .msg p { font: var(--type-lg); color: var(--color-text-muted); margin: 8px 0 0; }
+  .s-status { font: var(--type-body); }
+  .s-status.err { color: var(--color-danger); } .s-status.ok { color: var(--color-success); } .s-status.warn { color: var(--color-warning); }
+
+  /* desk */
+  .desk-shell { display: flex; width: 1366px; min-height: 640px; border: 1px solid var(--color-border); }
+  .side { width: 240px; background: var(--color-surface); border-right: 1px solid var(--color-border); padding: var(--space-16) 0; }
+  .side a { display: block; height: 44px; line-height: 44px; padding: 0 var(--space-24); font: 400 14px/44px var(--font-sans); color: var(--color-text); text-decoration: none; border-left: 3px solid transparent; }
+  .side a.cur { background: var(--color-bg); border-left-color: var(--color-accent); font-weight: 600; }
+  .main { flex: 1; }
+  .head { height: 56px; border-bottom: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-24); font: var(--type-lg); }
+  .pills { display: flex; gap: 8px; }
+  .pill { height: 24px; border-radius: var(--radius-pill); background: var(--color-surface); font: var(--type-xs); display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; }
+  .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .pill.ok { color: var(--color-success); } .pill.warn { color: var(--color-warning); } .pill.err { color: var(--color-danger); }
+  .sec { padding: var(--space-24); border-bottom: 1px solid var(--color-border); }
+  .sec h3 { font: var(--type-lg); margin: 0 0 4px; } .sec > p { font: var(--type-sm); color: var(--color-text-muted); margin: 0 0 16px; }
+  .fields { display: flex; gap: var(--space-24); flex-wrap: wrap; }
+  .field label { display: block; font: 600 14px/20px var(--font-sans); margin-bottom: 6px; }
+  .field .in { height: 44px; width: 180px; border: 1px solid var(--color-border-input); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font: var(--type-base); background: var(--color-bg); }
+  .field .in.focus { border: 2px solid var(--color-focus); }
+  .field .in.bad { border-color: var(--color-danger); }
+  .field small { display: block; font: var(--type-xs); color: var(--color-text-muted); margin-top: 4px; }
+  .field small.bad { color: var(--color-danger); }
+  .unit { color: var(--color-text-muted); }
+  .toggle { width: 44px; height: 24px; border-radius: 12px; background: var(--color-accent); position: relative; display: inline-block; vertical-align: middle; }
+  .toggle::after { content: ""; position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-bg); }
+  .toggle.off { background: var(--color-border-input); } .toggle.off::after { right: auto; left: 3px; }
+  .d-btn { height: 44px; padding: 0 16px; border-radius: var(--radius-md); font: 600 14px/20px var(--font-sans); border: 1px solid transparent; cursor: pointer; }
+  .d-btn.primary { background: var(--color-accent); color: var(--color-on-accent); }
+  .d-btn.secondary { background: var(--color-bg); color: var(--color-text); border-color: var(--color-border-input); }
+  .d-btn.ghost { background: none; color: var(--color-text); }
+  .d-btn.danger { background: var(--color-danger); color: var(--color-on-danger); }
+  .d-btn.focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .d-btn[disabled] { opacity: .45; }
+  table { width: 100%; border-collapse: collapse; font: var(--type-sm); }
+  td, th { height: 56px; border-bottom: 1px solid var(--color-border); text-align: left; padding: 0 var(--space-16); }
+  th { height: 40px; font: var(--type-xs); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .04em; }
+  .canvas-wrap { background: var(--color-surface); padding: var(--space-24); display: inline-block; border-radius: var(--radius-md); }
+  .canvas { width: 240px; height: 360px; background: #fff; box-shadow: var(--shadow-card); position: relative; }
+  .cut { position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed var(--color-focus); }
+  .ph { position: absolute; left: 10px; width: 100px; height: 72px; background: repeating-linear-gradient(45deg, var(--color-surface) 0 6px, var(--color-border) 6px 12px);
+        display: grid; place-items: center; font: 600 14px/1 var(--font-sans); color: var(--color-text-muted); }
+  .ph.sel { outline: 2px solid var(--color-selection); }
+  .ghost-strip { position: absolute; left: 120px; top: 0; width: 120px; height: 360px; opacity: .35; }
+</style>
+</head>
+<body>
+
+<section class="panel" data-theme="stage" style="width:1920px">
+  <h1>Stage (guest screens): reference 1920 × 1080</h1>
+  <div class="row">
+    <div><div class="label">StageButton: primary, secondary, quiet, focus, disabled</div>
+      <div class="row" style="margin:0">
+        <button class="s-btn primary">Tap to start</button>
+        <button class="s-btn secondary">Retake</button>
+        <button class="s-btn quiet">Done</button>
+        <button class="s-btn secondary focus">Print</button>
+        <button class="s-btn secondary" disabled>Print</button>
+      </div></div>
+  </div>
+  <div class="row">
+    <div><div class="label">LiveViewFrame + CountdownDigits + ShotCounter</div>
+      <div class="live"><div class="digit"><span>3</span></div>
+        <div class="dots"><i class="dot on"></i><i class="dot on"></i><i class="dot"></i><i class="dot"></i></div></div></div>
+    <div><div class="label">AutoAdvanceRing</div><div class="ring"></div></div>
+    <div><div class="label">CopiesStepper</div><div class="stepper"><button class="s-btn secondary">−</button><b>2</b><button class="s-btn secondary">+</button></div></div>
+    <div><div class="label">PinPad: 2 digits entered</div>
+      <div class="pindots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      <div class="pin">
+        <button class="s-btn secondary">1</button><button class="s-btn secondary">2</button><button class="s-btn secondary">3</button>
+        <button class="s-btn secondary">4</button><button class="s-btn secondary">5</button><button class="s-btn secondary">6</button>
+        <button class="s-btn secondary">7</button><button class="s-btn secondary">8</button><button class="s-btn secondary">9</button>
+        <span></span><button class="s-btn secondary">0</button><button class="s-btn quiet">⌫</button>
+      </div></div>
+  </div>
+  <div class="row">
+    <div class="msg"><div class="label">StageMessage</div><h2>Printing…</h2><p>Your photos will be ready in a moment.</p></div>
+    <div><div class="label">Status text roles</div>
+      <p class="s-status err">Couldn't build your print. Ask the host.</p>
+      <p class="s-status warn">Camera reconnecting…</p>
+      <p class="s-status ok">Printed 2 copies</p></div>
+  </div>
+</section>
+
+<section class="panel" data-theme="desk" style="width:1920px">
+  <h1>Desk (operator screens): 1366 wide</h1>
+  <div class="desk-shell">
+    <nav class="side">
+      <a href="#">Events</a><a class="cur" href="#">Capture</a><a href="#">Layouts</a><a href="#">Screens</a>
+      <a href="#">Camera</a><a href="#">Printing</a><a href="#">Security</a><a href="#">Gallery</a><a href="#">Launch booth</a>
+    </nav>
+    <div class="main">
+      <div class="head">Smith wedding: Capture
+        <span class="pills"><span class="pill ok">Camera ready</span><span class="pill warn">Ribbon low</span><span class="pill err">Disk 3 GB</span></span></div>
+      <div class="sec"><h3>Timing</h3><p>How long guests get before each photo, and how long they see it after.</p>
+        <div class="fields">
+          <div class="field"><label>Before photo 1</label><div class="in">5 <span class="unit">s</span></div><small>0 to 30 seconds</small></div>
+          <div class="field"><label>Before the next photos</label><div class="in focus">3 <span class="unit">s</span></div><small>0 to 30 seconds</small></div>
+          <div class="field"><label>Review each photo</label><div class="in bad">40 <span class="unit">s</span></div><small class="bad">Must be 15 seconds or less</small></div>
+          <div class="field"><label>Mirror live view</label><span class="toggle"></span> &nbsp; <label style="display:inline">Mirror saved photo</label> <span class="toggle off"></span></div>
+        </div></div>
+      <div class="sec"><h3>Buttons</h3>
+        <div class="fields"><button class="d-btn primary">Save</button><button class="d-btn secondary">Test shot</button><button class="d-btn ghost">Cancel</button><button class="d-btn danger">Delete event</button><button class="d-btn secondary focus">Focused</button><button class="d-btn primary" disabled>Saving…</button></div></div>
+      <div class="sec"><h3>Events</h3>
+        <table><tr><th>Event</th><th>Date</th><th>Sessions</th><th>Layouts</th><th></th></tr>
+          <tr><td><b>Smith wedding: 11/29</b> &nbsp;<span class="pill ok">Running</span></td><td>29 Nov 2026</td><td>142</td><td>2</td><td><button class="d-btn secondary">Rename</button></td></tr>
+          <tr><td>Acme holiday party</td><td>12 Dec 2026</td><td>0</td><td>1</td><td><button class="d-btn primary">Launch</button></td></tr></table></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:32px">
+    <div><div class="label">LayoutCanvas: 2x6 strip on 4x6 media, slot 2 selected</div>
+      <div class="canvas-wrap"><div class="canvas">
+        <div class="ph" style="top:12px">1</div><div class="ph sel" style="top:96px">2</div><div class="ph" style="top:180px">3</div>
+        <div class="ghost-strip"><div class="ph" style="top:12px">1</div><div class="ph" style="top:96px">2</div><div class="ph" style="top:180px">3</div></div>
+        <div class="cut"></div></div></div></div>
+  </div>
+</section>
+</body>
+</html>

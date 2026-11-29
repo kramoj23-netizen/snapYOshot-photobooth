@@ -1,0 +1,49 @@
+<!-- GENERATED from tokens.json by gen_tokens.py. Do not edit by hand. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <Color x:Key="Color.Bg">#FFFFFF</Color>
+  <SolidColorBrush x:Key="Brush.Bg" Color="{StaticResource Color.Bg}" />
+  <Color x:Key="Color.Surface">#F4F5F7</Color>
+  <SolidColorBrush x:Key="Brush.Surface" Color="{StaticResource Color.Surface}" />
+  <Color x:Key="Color.Border">#DFE2E6</Color>
+  <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Border}" />
+  <Color x:Key="Color.BorderInput">#858C96</Color>
+  <SolidColorBrush x:Key="Brush.BorderInput" Color="{StaticResource Color.BorderInput}" />
+  <Color x:Key="Color.Text">#15181D</Color>
+  <SolidColorBrush x:Key="Brush.Text" Color="{StaticResource Color.Text}" />
+  <Color x:Key="Color.TextMuted">#59616C</Color>
+  <SolidColorBrush x:Key="Brush.TextMuted" Color="{StaticResource Color.TextMuted}" />
+  <Color x:Key="Color.Accent">#2F3A48</Color>
+  <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
+  <Color x:Key="Color.OnAccent">#FFFFFF</Color>
+  <SolidColorBrush x:Key="Brush.OnAccent" Color="{StaticResource Color.OnAccent}" />
+  <Color x:Key="Color.Danger">#B42318</Color>
+  <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
+  <Color x:Key="Color.OnDanger">#FFFFFF</Color>
+  <SolidColorBrush x:Key="Brush.OnDanger" Color="{StaticResource Color.OnDanger}" />
+  <Color x:Key="Color.Success">#18794E</Color>
+  <SolidColorBrush x:Key="Brush.Success" Color="{StaticResource Color.Success}" />
+  <Color x:Key="Color.Warning">#8A5A00</Color>
+  <SolidColorBrush x:Key="Brush.Warning" Color="{StaticResource Color.Warning}" />
+  <Color x:Key="Color.Focus">#2563EB</Color>
+  <SolidColorBrush x:Key="Brush.Focus" Color="{StaticResource Color.Focus}" />
+  <Color x:Key="Color.Selection">#2563EB</Color>
+  <SolidColorBrush x:Key="Brush.Selection" Color="{StaticResource Color.Selection}" />
+  <FontFamily x:Key="Font.Sans">pack://application:,,,/Fonts/#Inter, Segoe UI, sans-serif</FontFamily>
+  <sys:Double x:Key="Type.Xs.Size">12</sys:Double>
+  <sys:Double x:Key="Type.Xs.Line">16</sys:Double>
+  <FontWeight x:Key="Type.Xs.Weight">Medium</FontWeight>
+  <sys:Double x:Key="Type.Sm.Size">14</sys:Double>
+  <sys:Double x:Key="Type.Sm.Line">20</sys:Double>
+  <FontWeight x:Key="Type.Sm.Weight">Normal</FontWeight>
+  <sys:Double x:Key="Type.Base.Size">16</sys:Double>
+  <sys:Double x:Key="Type.Base.Line">24</sys:Double>
+  <FontWeight x:Key="Type.Base.Weight">Normal</FontWeight>
+  <sys:Double x:Key="Type.Lg.Size">20</sys:Double>
+  <sys:Double x:Key="Type.Lg.Line">28</sys:Double>
+  <FontWeight x:Key="Type.Lg.Weight">SemiBold</FontWeight>
+  <sys:Double x:Key="Type.Xl.Size">28</sys:Double>
+  <sys:Double x:Key="Type.Xl.Line">34</sys:Double>
+  <FontWeight x:Key="Type.Xl.Weight">Bold</FontWeight>
+</ResourceDictionary>

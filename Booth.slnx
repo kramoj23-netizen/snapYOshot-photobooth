@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Booth.Cli/Booth.Cli.csproj" />
+    <Project Path="src/Booth.Core/Booth.Core.csproj" />
+    <Project Path="src/Booth.Data/Booth.Data.csproj" />
+    <Project Path="src/Booth.Devices.Windows/Booth.Devices.Windows.csproj" />
+    <Project Path="src/Booth.Devices/Booth.Devices.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Booth.Tests/Booth.Tests.csproj" />
+  </Folder>
+</Solution>

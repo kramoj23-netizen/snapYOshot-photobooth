@@ -1,0 +1,50 @@
+feature,area,priority,original,clone,notes
+Run full screen as a kiosk on Windows,kiosk,must,yes,no,original also blocks the Windows key from v7.47
+PIN required to leave full screen or open settings,kiosk,must,yes,no,
+Tap-to-start welcome screen with custom background,guest session,must,yes,no,Screen Editor > Welcome
+Live view from the camera on screen during the session,guest session,must,yes,no,
+Countdown before the first photo (seconds configurable),guest session,must,yes,no,Capture Settings
+Separate countdown before each following photo,guest session,must,yes,no,Capture Settings
+Number of photos per session follows the chosen layout (1 to 4),guest session,must,yes,no,layout editor allows max 4 booth photos
+Review each shot for a set number of seconds,guest session,must,yes,no,Capture Settings review time
+Retake the previous photo (not the whole session),guest session,should,yes,no,retake button that restarts the timer for the previous photo
+Compose the photos into the print layout automatically,layout,must,yes,no,
+Print layout editor: background/overlay image plus photo placeholders,layout,must,yes,no,Settings > Print Layout
+Placeholders: move/resize/type exact size/rotate/horizontal or vertical,layout,must,yes,no,
+Placeholder layer order duplicate delete,layout,should,yes,no,
+Layout sizes 4x6 and 2x6 strip (two strips cut from 4x6),layout,must,unknown,no,confirm strip/cut support from your own copy; custom sizes up to 8x10 on Pro listing
+Change layout background colour,layout,could,yes,no,dashboard release 2026-10-05
+Import layout from a PNG overlay with transparent holes,layout,should,yes,no,dashboard auto-detects PNG placeholders
+Choose a layout at the start screen when an event has several,guest session,could,yes,no,"Choose a Template" start screen exists
+Print automatically at the end of a session with N copies,printing,must,yes,no,
+Guest chooses number of copies with an operator max,printing,should,unknown,no,confirm in your copy
+Print button on the end screen,printing,must,yes,no,
+Secondary printer per layout,printing,could,yes,no,
+Printer status/errors shown to the operator (out of paper/ribbon),printing,should,unknown,no,
+End screen that returns to start after a timeout,guest session,must,unknown,no,confirm timeout setting
+Canon DSLR/mirrorless tethering with live view,camera,must,yes,no,Canon EDSDK under your own developer agreement
+Webcam support,camera,must,yes,no,good fallback and dev camera
+Nikon tethering,camera,could,yes,no,only if you own a Nikon
+Sony tethering,camera,could,yes,no,only if you own a Sony
+Mirror the live view (but not the saved photo),camera,should,unknown,no,
+Events: create rename delete select,events,must,yes,no,Event Management screen
+Each event saves originals and composed prints in its own folder,events,must,unknown,no,folder/naming rules not documented publicly
+Event names with any characters,events,could,yes,no,v8.1.24
+Gallery of past sessions with reprint,operator,should,yes,no,"Browse" button on start screen
+Lock screen with custom message and auto-unlock countdown,operator,should,yes,no,Tools > lock screen
+Screen Editor for welcome/capture/sharing screens,branding,should,yes,no,Settings > Screen Editor
+Survive camera disconnect mid-session without crashing,reliability,must,yes,no,recent releases fix Canon reliability
+Email sharing,sharing,could,yes,no,outside the chosen slice
+SMS sharing,sharing,could,yes,no,outside the chosen slice
+QR code to download,sharing,could,unknown,no,outside the chosen slice
+Session Gallery button on sharing screen,sharing,could,yes,no,outside the chosen slice
+GIF and boomerang sessions,effects,could,yes,no,outside the chosen slice
+Video sessions,effects,could,yes,no,outside the chosen slice
+Green screen,effects,could,yes,no,outside the chosen slice
+Virtual Attendant video,operator,could,yes,no,outside the chosen slice
+Touchless booth (guest phone controls the booth),guest session,could,yes,no,outside the chosen slice
+AI portraits and caricature styles,effects,could,yes,skip,their AI styles and models are theirs; out of slice
+Cloud dashboard and event sync across devices,cloud,could,yes,skip,their service; not needed for one in-house booth
+LumaShare companion iPad app,sharing,could,yes,skip,separate product
+Template library and TemplatesBooth marketplace designs,layout,could,yes,skip,third-party and vendor-owned artwork; design your own
+Public HTTP API for triggers,integrations,could,yes,skip,not needed for the slice; their API docs are public if you want parity later
