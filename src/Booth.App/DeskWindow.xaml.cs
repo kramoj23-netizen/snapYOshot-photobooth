@@ -210,7 +210,10 @@ public partial class DeskWindow : Window
     {
         var running = App.Engine.IsRunning ? " A guest session is in progress and will be kept as incomplete." : "";
         if (MessageBox.Show(this, $"Close the booth app?{running}", "Close the app", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+        {
+            App.AllowExit = true;
             Application.Current.Shutdown();
+        }
     }
 
     // ---------- helpers ----------

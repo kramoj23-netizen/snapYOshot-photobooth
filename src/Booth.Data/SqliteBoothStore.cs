@@ -103,9 +103,20 @@ public sealed class SqliteBoothStore : IBoothStore
 
     // ---------- events ----------
 
-    public async Task<EventInfo> CreateEventAsync(string name, DateOnly localDate, CancellationToken ct = default)
+    public const int MaxEventNameLength = 200;
+
+    private static string CheckEventName(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("An event needs a name.", nameof(name));
+        name = name.Trim();
+        if (name.Length > MaxEventNameLength)
+            throw new ArgumentException($"An event name can be at most {MaxEventNameLength} characters.", nameof(name));
+        return name;
+    }
+
+    public async Task<EventInfo> CreateEventAsync(string name, DateOnly localDate, CancellationToken ct = default)
+    {
+        name = CheckEventName(name);
         await using var c = await OpenAsync(ct);
         var baseFolder = EventFolders.FolderNameFor(name, localDate);
         var folder = baseFolder;
@@ -134,7 +145,7 @@ public sealed class SqliteBoothStore : IBoothStore
 
     public async Task RenameEventAsync(string eventId, string name, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("An event needs a name.", nameof(name));
+        name = CheckEventName(name);
         await using var c = await OpenAsync(ct);
         await ExecAsync(c, "update events set name = $n, updated_at = $now where id = $id;", ct, null, ("$id", eventId), ("$n", name.Trim()), ("$now", Now()));
     }

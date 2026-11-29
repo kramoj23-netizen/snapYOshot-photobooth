@@ -70,12 +70,19 @@ public sealed class SessionEngine
             var layout = layoutId == null ? layouts.FirstOrDefault() : layouts.FirstOrDefault(l => l.Id == layoutId);
             if (layout == null) { Release(new IdleState(ev.Name, "This event has no layout with photo slots yet.")); return false; }
 
+            try { _folders.Ensure(ev); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                OperatorAlert?.Invoke(this, $"Can't write to the photo folder {_folders.EventRoot(ev)}: {ex.Message}");
+                Release(new IdleState(ev.Name, "The booth can't save photos right now. Please ask the host."));
+                return false;
+            }
+
             SessionRecord session;
             try { session = await _store.StartSessionAsync(ev.Id, layout.Id, layout.ShotsNeeded, ct); }
             catch (SessionAlreadyLiveException) { Interlocked.Exchange(ref _running, 0); return false; }
 
-            _folders.Ensure(ev);
-            while (_commands.Reader.TryRead(out _)) { } // taps from before the session don't count
+            DrainCommands(); // taps from before the session don't count
             _sessionCts = new CancellationTokenSource();
             CurrentRun = Task.Run(() => RunAsync(ev, settings, layout, session, _sessionCts.Token));
             return true;
@@ -89,12 +96,13 @@ public sealed class SessionEngine
 
     public void Send(GuestCommand command) => _commands.Writer.TryWrite(command);
 
-    /// <summary>Operator stop: the session is kept as abandoned.</summary>
+    /// <summary>Operator stop. A session stopped before its print exists is kept as abandoned; after that it stays finished.</summary>
     public void Cancel() => _sessionCts?.Cancel();
 
     private async Task RunAsync(EventInfo ev, EventSettings s, Layout layout, SessionRecord session, CancellationToken ct)
     {
         int shots = layout.ShotsNeeded;
+        bool ready = false;
         try
         {
             int retakesLeft = s.RetakesPerSession;
@@ -141,12 +149,18 @@ public sealed class SessionEngine
             var printPath = _folders.PrintPath(ev, session.Id);
             await File.WriteAllBytesAsync(printPath, composite.Jpeg, ct);
             await _store.SetSessionStatusAsync(session.Id, SessionStatus.Ready, printPath, ct: ct);
+            ready = true;
 
             await EndScreenAsync(s, layout, session, printPath, ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            await SafeStatusAsync(session.Id, SessionStatus.Abandoned, "Stopped by the operator");
+            if (!ready) await SafeStatusAsync(session.Id, SessionStatus.Abandoned, "Stopped by the operator");
+        }
+        catch (Exception ex) when (ready)
+        {
+            // The print is already saved; a problem on the end screen doesn't undo the session.
+            OperatorAlert?.Invoke(this, $"After the print was made: {ex.Message}");
         }
         catch (Exception ex)
         {
@@ -177,6 +191,7 @@ public sealed class SessionEngine
         int copiesSent = 0, guestLeft = s.GuestMaxCopies;
         string? problem = null;
         bool extended = false;
+        DrainCommands(); // a second tap on "Keep it" must not skip the end screen
 
         if (s.AutoPrint)
         {
@@ -247,7 +262,11 @@ public sealed class SessionEngine
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, timeout.Token);
             try
             {
-                return await _camera.CaptureAsync(linked.Token);
+                return await _camera.CaptureAsync(linked.Token).WaitAsync(CaptureTimeout, _time, ct);
+            }
+            catch (TimeoutException)
+            {
+                last = new TimeoutException($"No photo from the camera within {CaptureTimeout.TotalSeconds:0} s.");
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
@@ -265,6 +284,7 @@ public sealed class SessionEngine
     private async Task<GuestCommand?> CountdownWithCommandsAsync(int seconds, Func<int, BoothState> screen,
         Func<GuestCommand, bool> accept, CancellationToken ct)
     {
+        DrainCommands(); // a tap meant for an earlier screen must not act on this one
         var deadline = _time.GetUtcNow() + TimeSpan.FromSeconds(seconds);
         while (true)
         {
@@ -275,6 +295,11 @@ public sealed class SessionEngine
             var cmd = await WaitCommandAsync(wait, ct);
             if (cmd != null && accept(cmd)) return cmd;
         }
+    }
+
+    private void DrainCommands()
+    {
+        while (_commands.Reader.TryRead(out _)) { }
     }
 
     private async Task<GuestCommand?> WaitCommandAsync(TimeSpan timeout, CancellationToken ct)

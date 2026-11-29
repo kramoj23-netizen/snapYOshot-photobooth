@@ -18,6 +18,15 @@ public partial class StageWindow : Window
         _vm = vm;
         _fullScreen = fullScreen;
         DataContext = vm;
+        Closing += (_, e) =>
+        {
+            // Alt+F4 or any other close request from the guest side is refused in kiosk mode.
+            if (_fullScreen && !App.AllowExit)
+            {
+                e.Cancel = true;
+                Log.Warn("Blocked an attempt to close the booth window without the operator PIN.");
+            }
+        };
         if (fullScreen)
         {
             WindowStyle = WindowStyle.None;

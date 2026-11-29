@@ -27,6 +27,9 @@ public partial class App : Application
     public static IPrinter Printer { get; private set; } = null!;
     public static List<string> StartupAlerts { get; } = [];
 
+    /// <summary>Set only when the operator chose "Close the app" behind the PIN. Until then the full-screen booth refuses to close.</summary>
+    public static bool AllowExit { get; set; }
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
