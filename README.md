@@ -48,7 +48,7 @@ Add `--strip` for the 2x6 strip layout.
 src/Booth.Core            session engine, compositor, PIN rules (no Windows types)
 src/Booth.Data            SQLite store; replica/schema.sql is migration 001
 src/Booth.Devices         test camera, folder printer, webcam (FlashCap)
-src/Booth.Devices.Windows Windows driver printer
+src/Booth.Devices.Windows Canon EDSDK camera, Windows driver printer and print-queue status
 src/Booth.App             WPF app: guest screens, operator screens, design check
 src/Booth.Cli             headless booth for demos and soak tests
 tests/Booth.Tests         67 tests on a simulated clock
