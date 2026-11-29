@@ -1,15 +1,16 @@
-# Brand: snapYOshot
+# Brand: Snap YO Shot
 
-Date: 2026-11-29. Angle (from `fixes.md`, option A): a booth that checks
-itself before doors open, fixes its own camera and printer hiccups, and never
-loses a photo.
+Date: 2026-11-29 (updated with your logo the same day). Angle (from
+`fixes.md`, option A): a booth that checks itself before doors open, fixes its
+own camera and printer hiccups, and never loses a photo.
 
 ## 1. The name
 
-**snapYOshot** is the name you chose (it's your repository's name), so no
-alternatives were generated. In print it's written snapYOshot; in plain text
-and file names, snapyoshot. It's short, playful, and says what happens at the
-booth.
+**Snap YO Shot**, written the way your logo writes it: "Snap" and "Shot" in
+black script, "YO" in yellow capitals, and "PHOTOBOOTH" underneath. Guests
+see it in that form. File and program names use the single word
+**snapYOshot** (`snapYOshot.exe`, `%ProgramData%\snapYOshot`), and plain
+text uses snapyoshot.
 
 ## 2. The checks
 
@@ -36,42 +37,57 @@ what makes it distinctive, so keep it visible in the logo.
 
 ## 3. Palette
 
-The brand hue is **marigold**: warm, party-bright, and visible across a dark
-room. LumaBooth's own colours were never measured (no screenshots), so
-`brand.json` has none for the sweep to check. When you have its logo, check
-by eye that the two don't share a colour pair.
+The brand yellow is taken from your logo: **`#EDB623`** (the average of its
+yellow pixels: "YO", the lens ring and the flash marks). It's very close to
+the marigold first proposed (`#FFB627`), which has now been replaced by your
+exact colour. Ink is black, as in the logo.
 
 | role | value | where |
 | --- | --- | --- |
-| brand marigold | `#FFB627` | logo, signage, the guest screen's main button |
-| brand ink | `#1A1200` | text on marigold |
+| brand yellow | `#EDB623` | logo, signage, the guest screen's main button |
+| brand ink | `#1A1200` | text on yellow (near-black, as in the logo) |
 | brand paper | `#FFF8EC` | light backgrounds for print overlays, cards |
-| stage accent / on-accent | `#FFB627` / `#1A1200` | "Tap to snap", Nailed it, primary buttons on the guest screens |
-| desk accent / on-accent | `#8A4B00` / `#FFFFFF` | operator screen primary buttons, selection bar |
+| stage accent / on-accent | `#EDB623` / `#1A1200` | "Tap to snap" and the primary buttons on the guest screens |
+| desk accent / on-accent | `#8A4B00` / `#FFFFFF` | operator screen primary buttons (a deep shade of the yellow, so white text stays readable) |
 
-All other roles (backgrounds, text, danger, success, warning, focus) are
-unchanged from replica-design. Contrast: 36 pairs, **0 AA failures**. The
-guest button text is 10.6:1 and the operator buttons 6.8:1. Tokens are in
-`design/tokens.json`, regenerated into the WPF themes, and the design check
-screenshot (`design/design-check.png`) is updated.
+Contrast: 36 pairs, **0 AA failures**. The guest button text is 10.0:1 on
+your yellow.
 
-## 4. Logo brief
+**On a white background, yellow text is hard to read:** about 1.9:1, well
+under the 3:1 minimum even for large text. In the logo it's fine as
+decoration, but don't set words people need to read in yellow on white
+(signs, overlays, the website). Use black text, or yellow on black.
 
-- **Idea:** a camera shutter that's also a wink. The "O" in "YO" is the
-  shutter (or a lens), so the name reads as the moment of the shot.
-- **Mark type:** wordmark "snapYOshot", plus a standalone symbol (the YO
-  shutter) for small sizes.
-- **Type:** a bold, rounded geometric sans. Lowercase "snap" and "shot",
-  capital "YO" in marigold.
-- **Must work:** at 16 px (favicon, the corner of a print overlay) using the
-  symbol alone; at 1024 px as an app or desktop icon (no transparency); in
-  one colour (ink on white, and white on black) for engraving and stickers.
-- **Deliverables:** SVG wordmark and symbol; 1024×1024 icon PNG; a Windows
-  `.ico` with 16, 32, 48 and 256 sizes (for `snapYOshot.exe`); a favicon set;
-  a 1200×630 social image; a print-overlay corner badge at 300 dpi.
-- **Must not resemble:** LumaBooth's mark, or any of the "Snap" booth
-  businesses above (no "Oh Snap" speech bubble, no finger-snap hand). Put the
-  drafts next to those logos and check.
+## 4. The logo
+
+You supplied it (`src/Booth.App/Assets/logo.png`, 345×347 px, transparent
+background). In the app:
+
+| use | file | how |
+| --- | --- | --- |
+| welcome screen (S01) | `Assets/logo.png` | the full logo, including PHOTOBOOTH and your WhatsApp number, on a white badge (the lettering is black on transparent, so it would vanish on the dark screen otherwise). Height 300 px on a 1920×1080 screen. See `design/welcome-mock.png`. |
+| program icon (`snapYOshot.exe`) and window icons | `Assets/snapyoshot.ico` | 256 and 48 px: the mark (camera + Snap YO Shot) on a white rounded square; 32 and 16 px: just the lens (the "o" of Shot), because the lettering isn't readable that small |
+| spare crops | `Assets/mark.png`, `Assets/lens.png` | for overlays and badges |
+
+**Your WhatsApp number shows on the welcome screen**, because it's part of
+the logo. That's free advertising to every guest. If you'd rather not, swap
+`logo.png` for `mark.png` in `StageWindow.xaml`. The number is also in the
+GitHub repository with the logo file, so keep that in mind if the
+repository is public.
+
+What's still needed for print and signage:
+
+- **A larger or vector version.** 345 px is enough for the screen (it's shown
+  slightly enlarged and looks a little soft) but too small for print: a 2-inch
+  logo on a 300 dpi print needs at least 600 px, and banners need vector
+  (SVG/PDF). Ask whoever designed it for the source file.
+- **A one-colour version** (all black, and all white) for engraving,
+  stickers, and white-on-dark print overlays.
+- **A print-overlay badge:** the mark plus your number, sized for the bottom
+  band of the four-up layout (6 in wide × 0.5 in at 300 dpi is 1800×150 px).
+
+The logo doesn't share LumaBooth's name, and it isn't an "Oh Snap"
+speech-bubble or finger-snap mark. Check it against LumaBooth's logo by eye.
 
 ## 5. Voice
 
@@ -94,7 +110,7 @@ enough to read in one glance, and errors always say what to do next.
 | --- | --- | --- |
 | S01 start button | Tap to start | **Tap to snap** |
 | S01 line under the name | Strike a pose. We'll count you in. | **Grab your crew. We'll count you in.** |
-| S01 with no event name | Photo booth | **snapYOshot** |
+| S01 with no event name | Photo booth | **Snap YO Shot** (plus the logo above it) |
 | S04 retake | Retake | **Try again** |
 | S05 composing | Building your print… / Just a moment. | **Making your print… / Almost there.** |
 | S06 finished | Looking good! | **Nailed it!** |

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="clr-namespace:Booth.Core;assembly=Booth.Core"
         xmlns:app="clr-namespace:Booth.App"
-        Title="snapYOshot" Width="1280" Height="720" WindowStartupLocation="CenterScreen"
+        Title="Snap YO Shot" Icon="/snapYOshot;component/Assets/snapyoshot.ico" Width="1280" Height="720" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Brush.Bg}" FontFamily="{DynamicResource Font.Sans}"
         KeyDown="OnKeyDown">
   <Window.Resources>
@@ -18,8 +18,14 @@
       <!-- S01 Welcome -->
       <DataTemplate DataType="{x:Type core:IdleState}">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="1600">
-          <TextBlock Style="{StaticResource StageText.Display}" Text="{Binding EventName, Mode=OneWay, TargetNullValue='snapYOshot'}" />
-          <TextBlock Style="{StaticResource StageText.Lg}" Margin="0,24,0,72" Text="Grab your crew. We'll count you in." />
+          <!-- The Snap YO Shot logo is black on transparent, so it sits on a white badge on the dark stage. -->
+          <Border Background="{DynamicResource Brush.Flash}" CornerRadius="{DynamicResource Radius.Xl}" Padding="{DynamicResource Pad.24}"
+                  HorizontalAlignment="Center" Margin="0,0,0,40">
+            <Image Source="/snapYOshot;component/Assets/logo.png" Height="300" RenderOptions.BitmapScalingMode="HighQuality"
+                   AutomationProperties.Name="Snap YO Shot photo booth" />
+          </Border>
+          <TextBlock Style="{StaticResource StageText.Xl}" Text="{Binding EventName, Mode=OneWay, TargetNullValue='Snap YO Shot'}" />
+          <TextBlock Style="{StaticResource StageText.Lg}" Margin="0,16,0,48" Text="Grab your crew. We'll count you in." />
           <Button Style="{StaticResource StageButton.Primary}" HorizontalAlignment="Center" Content="Tap to snap"
                   AutomationProperties.Name="Start a photo session"
                   Command="{Binding DataContext.StartCommand, RelativeSource={RelativeSource AncestorType=Window}}" />

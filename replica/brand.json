@@ -1,6 +1,6 @@
 {
   "_about": "Used by sweep.py, listing.py and replica-deploy. 'avoid' and 'domains' are the original's identity, which must not appear in the product. 'colors' is empty: LumaBooth's brand colours were never measured (no screenshots). Add them once you have screenshots.",
-  "name": "snapYOshot",
+  "name": "Snap YO Shot",
   "avoid": ["LumaBooth", "Luma Booth", "dslrBooth", "DSLR Booth", "Lumasoft", "LumaShare", "Fotoshare"],
   "domains": ["lumabooth.com", "dslrbooth.com", "lumasoft.co"],
   "colors": []

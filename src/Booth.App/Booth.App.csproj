@@ -9,6 +9,7 @@
     <Product>snapYOshot</Product>
     <RootNamespace>Booth.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\snapyoshot.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,6 +28,8 @@
 
   <ItemGroup>
     <Resource Include="Fonts\*.otf" />
+    <Resource Include="Assets\*.png" />
+    <Resource Include="Assets\snapyoshot.ico" />
     <None Include="Fonts\LICENSE-Inter.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
