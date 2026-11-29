@@ -66,7 +66,8 @@ public sealed record Layout(
     string? OverlayPath,
     IReadOnlyList<Placeholder> Placeholders,
     int SortOrder = 0,
-    bool IsEnabled = true)
+    bool IsEnabled = true,
+    string? PaperSizeName = null)
 {
     public int ShotsNeeded => Placeholders.Count == 0 ? 0 : Placeholders.Max(p => p.Slot);
 

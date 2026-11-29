@@ -27,6 +27,9 @@ public interface IBoothStore
 
     /// <summary>At startup: sessions left capturing/composing become abandoned. Returns how many.</summary>
     Task<int> RecoverAsync(CancellationToken ct = default);
+
+    /// <summary>Sessions still marked capturing or composing (only meaningful at startup, before any session runs).</summary>
+    Task<IReadOnlyList<SessionRecord>> ListInterruptedSessionsAsync(CancellationToken ct = default);
 }
 
 public enum CameraStatus { Disconnected, Connecting, Ready, Busy, Error }
@@ -56,4 +59,11 @@ public interface IPrinter
 {
     string Name { get; }
     Task<PrintSubmitResult> SubmitAsync(PrintRequest request, CancellationToken ct = default);
+}
+
+/// <summary>Optional: a printer that can say it's out of paper, jammed or offline before a job is sent.</summary>
+public interface IPrinterHealth
+{
+    /// <summary>Null when the printer is ready; otherwise a short reason for the operator.</summary>
+    Task<string?> GetProblemAsync(CancellationToken ct = default);
 }

@@ -3,9 +3,16 @@ using Booth.Core;
 namespace Booth.Devices;
 
 /// <summary>"Prints" by copying the file into a folder, one copy per requested copy. For development and dry runs.</summary>
-public sealed class FolderPrinter(string folder) : IPrinter
+public sealed class FolderPrinter(string folder) : IPrinter, IPrinterHealth
 {
     private int _job;
+
+    /// <summary>Simulates a printer that reports a problem before printing (out of paper, offline). Null = ready.</summary>
+    public string? Problem { get; set; }
+
+    public PrintRequest? LastRequest { get; private set; }
+
+    public Task<string?> GetProblemAsync(CancellationToken ct = default) => Task.FromResult(Problem);
 
     public string Name => $"Folder: {folder}";
 
@@ -19,6 +26,7 @@ public sealed class FolderPrinter(string folder) : IPrinter
             FailNextWith = null;
             return new PrintSubmitResult(PrintStatus.Error, null, err);
         }
+        LastRequest = request;
         Directory.CreateDirectory(folder);
         int id = Interlocked.Increment(ref _job);
         var name = Path.GetFileNameWithoutExtension(request.ImagePath);

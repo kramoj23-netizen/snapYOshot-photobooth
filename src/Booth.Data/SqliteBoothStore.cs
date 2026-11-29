@@ -214,7 +214,7 @@ public sealed class SqliteBoothStore : IBoothStore
         }
         var layouts = new List<Layout>();
         await using (var r = await ReaderAsync(c, """
-            select id, name, width_in, height_in, dpi, cut_mode, background_color, overlay_path, sort_order, is_enabled
+            select id, name, width_in, height_in, dpi, cut_mode, background_color, overlay_path, sort_order, is_enabled, paper_size_name
             from layouts where event_id = $id order by sort_order, created_at;
             """, ct, ("$id", eventId)))
         {
@@ -222,7 +222,7 @@ public sealed class SqliteBoothStore : IBoothStore
             {
                 var id = r.GetString(0);
                 layouts.Add(new Layout(id, eventId, r.GetString(1), r.GetDouble(2), r.GetDouble(3), r.GetInt32(4), ParseCut(r.GetString(5)),
-                    r.GetString(6), Str(r, 7), phs.TryGetValue(id, out var p) ? p : [], r.GetInt32(8), r.GetInt32(9) == 1));
+                    r.GetString(6), Str(r, 7), phs.TryGetValue(id, out var p) ? p : [], r.GetInt32(8), r.GetInt32(9) == 1, Str(r, 10)));
             }
         }
         return layouts;
@@ -235,14 +235,15 @@ public sealed class SqliteBoothStore : IBoothStore
         await using var tx = (SqliteTransaction)await c.BeginTransactionAsync(ct);
         var now = Now();
         await ExecAsync(c, """
-            insert into layouts (id, event_id, name, width_in, height_in, dpi, cut_mode, background_color, overlay_path, sort_order, is_enabled, created_at, updated_at)
-            values ($id, $ev, $name, $w, $h, $dpi, $cut, $bg, $ov, $sort, $en, $now, $now)
+            insert into layouts (id, event_id, name, width_in, height_in, dpi, cut_mode, background_color, overlay_path, sort_order, is_enabled, paper_size_name, created_at, updated_at)
+            values ($id, $ev, $name, $w, $h, $dpi, $cut, $bg, $ov, $sort, $en, $paper, $now, $now)
             on conflict(id) do update set name = excluded.name, width_in = excluded.width_in, height_in = excluded.height_in,
               dpi = excluded.dpi, cut_mode = excluded.cut_mode, background_color = excluded.background_color,
               overlay_path = excluded.overlay_path, sort_order = excluded.sort_order, is_enabled = excluded.is_enabled,
-              updated_at = excluded.updated_at;
+              paper_size_name = excluded.paper_size_name, updated_at = excluded.updated_at;
             """, ct, tx, ("$id", l.Id), ("$ev", l.EventId), ("$name", l.Name), ("$w", l.WidthIn), ("$h", l.HeightIn), ("$dpi", l.Dpi),
-            ("$cut", CutText(l.CutMode)), ("$bg", l.BackgroundColor), ("$ov", l.OverlayPath), ("$sort", l.SortOrder), ("$en", l.IsEnabled ? 1 : 0), ("$now", now));
+            ("$cut", CutText(l.CutMode)), ("$bg", l.BackgroundColor), ("$ov", l.OverlayPath), ("$sort", l.SortOrder), ("$en", l.IsEnabled ? 1 : 0),
+            ("$paper", l.PaperSizeName), ("$now", now));
         await ExecAsync(c, "delete from placeholders where layout_id = $id;", ct, tx, ("$id", l.Id));
         foreach (var p in l.Placeholders)
             await ExecAsync(c, """
@@ -335,6 +336,43 @@ public sealed class SqliteBoothStore : IBoothStore
         var list = new List<SessionRecord>();
         while (await r.ReadAsync(ct)) list.Add(ReadSession(r));
         return list;
+    }
+
+    public async Task<IReadOnlyList<SessionRecord>> ListInterruptedSessionsAsync(CancellationToken ct = default)
+    {
+        await using var c = await OpenAsync(ct);
+        await using var r = await ReaderAsync(c, SessionSelect + " where status in ('capturing', 'composing') order by started_at;", ct);
+        var list = new List<SessionRecord>();
+        while (await r.ReadAsync(ct)) list.Add(ReadSession(r));
+        return list;
+    }
+
+    public async Task DeleteLayoutAsync(string layoutId, CancellationToken ct = default)
+    {
+        await using var c = await OpenAsync(ct);
+        await ExecAsync(c, "delete from layouts where id = $id;", ct, null, ("$id", layoutId));
+    }
+
+    /// <summary>
+    /// Deletes an event and everything recorded for it. Refuses the running event and an event with a session in progress.
+    /// Returns the event so the caller can remove its folder.
+    /// </summary>
+    public async Task<EventInfo> DeleteEventAsync(string eventId, CancellationToken ct = default)
+    {
+        await using var c = await OpenAsync(ct);
+        EventInfo? ev;
+        await using (var r = await ReaderAsync(c, "select id, name, folder_name, is_active, created_at from events where id = $id;", ct, ("$id", eventId)))
+            ev = await r.ReadAsync(ct) ? ReadEvent(r) : null;
+        if (ev == null) throw new KeyNotFoundException("No such event.");
+        if (ev.IsActive) throw new InvalidOperationException("This event is running. Run a different event first, then delete this one.");
+
+        await using var tx = (SqliteTransaction)await c.BeginTransactionAsync(ct);
+        var live = await ScalarAsync(c, "select 1 from sessions where event_id = $id and status in ('capturing','composing');", ct, tx, ("$id", eventId));
+        if (live != null) throw new InvalidOperationException("A session for this event is still in progress.");
+        await ExecAsync(c, "delete from sessions where event_id = $id;", ct, tx, ("$id", eventId)); // photos and print jobs cascade
+        await ExecAsync(c, "delete from events where id = $id;", ct, tx, ("$id", eventId));        // settings, layouts, placeholders cascade
+        await tx.CommitAsync(ct);
+        return ev;
     }
 
     public async Task<int> RecoverAsync(CancellationToken ct = default)

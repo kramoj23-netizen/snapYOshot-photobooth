@@ -25,6 +25,8 @@ public sealed class SessionEngine
     private int _running;
     private CancellationTokenSource? _sessionCts;
     private BoothState _state = new IdleState(null);
+    private LockedState? _lock;
+    private int _lockVersion;
 
     public SessionEngine(IBoothStore store, ICamera camera, IPrinter printer, Compositor compositor,
         EventFolders folders, TimeProvider? time = null, Func<string>? newId = null)
@@ -36,6 +38,53 @@ public sealed class SessionEngine
         _folders = folders;
         _time = time ?? TimeProvider.System;
         _newId = newId ?? (() => Guid.NewGuid().ToString());
+        // When the camera drops or comes back, the start screen says so (between sessions only).
+        _camera.StatusChanged += (_, _) => { if (!IsRunning) _ = RefreshIdleAsync(); };
+    }
+
+    public const string CameraProblem = "The camera is reconnecting. One moment, please.";
+    public const string NoEventProblem = "No event is running. Open the operator screen to start one.";
+
+    private bool CameraUsable => _camera.Status is CameraStatus.Ready or CameraStatus.Busy;
+
+    public bool IsLocked { get { lock (_stateLock) return _lock != null; } }
+
+    /// <summary>S08: closes the booth between sessions. Returns false while a session is running.</summary>
+    public bool Lock(string heading, string message, TimeSpan? autoUnlockAfter = null)
+    {
+        if (IsRunning) return false;
+        var unlockAt = autoUnlockAfter is { } d && d > TimeSpan.Zero ? _time.GetUtcNow() + d : (DateTimeOffset?)null;
+        var state = new LockedState(heading, message, unlockAt);
+        int version;
+        lock (_stateLock)
+        {
+            if (IsRunning) return false;
+            _lock = state;
+            version = ++_lockVersion;
+            _state = state;
+        }
+        StateChanged?.Invoke(this, state);
+        if (autoUnlockAfter is { } after && after > TimeSpan.Zero)
+        {
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(after, _time);
+                bool stillSame;
+                lock (_stateLock) stillSame = _lockVersion == version && _lock != null;
+                if (stillSame) await UnlockAsync();
+            });
+        }
+        return true;
+    }
+
+    public async Task UnlockAsync()
+    {
+        lock (_stateLock)
+        {
+            _lock = null;
+            _lockVersion++;
+        }
+        await RefreshIdleAsync();
     }
 
     public BoothState State { get { lock (_stateLock) return _state; } }
@@ -54,17 +103,28 @@ public sealed class SessionEngine
     {
         if (IsRunning) return;
         var ev = await _store.GetActiveEventAsync(ct);
-        Set(new IdleState(ev?.Name, ev == null ? "No event is running. Open the operator screen to start one." : null));
+        BoothState next;
+        lock (_stateLock)
+        {
+            // Re-check under the lock: a session may have started, or the operator locked the booth, meanwhile.
+            if (IsRunning) return;
+            next = _lock ?? (BoothState)new IdleState(ev?.Name, ev == null ? NoEventProblem : CameraUsable ? null : CameraProblem);
+            _state = next;
+        }
+        StateChanged?.Invoke(this, next);
     }
 
     /// <summary>S01 → S03. Returns false (and does nothing) if a session is already running or nothing is set up.</summary>
     public async Task<bool> StartAsync(string? layoutId = null, CancellationToken ct = default)
     {
+        if (IsLocked) return false;
         if (Interlocked.CompareExchange(ref _running, 1, 0) != 0) return false;
         try
         {
+            if (IsLocked) { Interlocked.Exchange(ref _running, 0); return false; }
             var ev = await _store.GetActiveEventAsync(ct);
-            if (ev == null) { Release(new IdleState(null, "No event is running. Open the operator screen to start one.")); return false; }
+            if (ev == null) { Release(new IdleState(null, NoEventProblem)); return false; }
+            if (!CameraUsable) { Release(new IdleState(ev.Name, CameraProblem)); return false; }
             var settings = await _store.GetSettingsAsync(ev.Id, ct);
             var layouts = (await _store.GetLayoutsAsync(ev.Id, ct)).Where(l => l.IsEnabled && l.ShotsNeeded > 0).ToList();
             var layout = layoutId == null ? layouts.FirstOrDefault() : layouts.FirstOrDefault(l => l.Id == layoutId);
@@ -182,7 +242,7 @@ public sealed class SessionEngine
         finally
         {
             var ev2 = await SafeActiveEventAsync();
-            Release(new IdleState(ev2?.Name));
+            Release(new IdleState(ev2?.Name, ev2 == null ? NoEventProblem : CameraUsable ? null : CameraProblem));
         }
     }
 
@@ -236,7 +296,13 @@ public sealed class SessionEngine
 
         try
         {
-            var result = await _printer.SubmitAsync(new PrintRequest(path, copies, layout.WidthIn, layout.HeightIn, null), ct);
+            if (_printer is IPrinterHealth health && await health.GetProblemAsync(ct) is { } printerProblem)
+            {
+                await _store.UpdatePrintJobAsync(job.Id, PrintStatus.Error, null, printerProblem, ct);
+                OperatorAlert?.Invoke(this, $"Printer: {printerProblem}");
+                return (0, "The printer needs the host. Your photo is saved.");
+            }
+            var result = await _printer.SubmitAsync(new PrintRequest(path, copies, layout.WidthIn, layout.HeightIn, layout.PaperSizeName), ct);
             await _store.UpdatePrintJobAsync(job.Id, result.Status, result.WindowsJobId, result.Error, ct);
             if (result.Status == PrintStatus.Error)
             {

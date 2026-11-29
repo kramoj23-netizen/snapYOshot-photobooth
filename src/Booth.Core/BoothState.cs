@@ -30,6 +30,9 @@ public sealed record FinishedState(
 /// <summary>Something went wrong. Guests see a friendly line; the operator detail goes to the log and the desk.</summary>
 public sealed record FailedState(string GuestMessage, string OperatorDetail, int SecondsLeft) : BoothState;
 
+/// <summary>S08. The operator closed the booth for a while.</summary>
+public sealed record LockedState(string Heading, string Message, DateTimeOffset? UnlockAt) : BoothState;
+
 /// <summary>Things a guest can do. Commands that don't fit the current screen are ignored.</summary>
 public abstract record GuestCommand
 {

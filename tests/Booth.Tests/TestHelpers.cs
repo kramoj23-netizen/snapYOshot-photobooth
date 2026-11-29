@@ -15,7 +15,7 @@ public sealed class Rig : IAsyncDisposable
     public FakeCamera Camera { get; } = new(600, 400);
     public FolderPrinter Printer { get; }
     public EventFolders Folders { get; }
-    public SessionEngine Engine { get; }
+    public SessionEngine Engine { get; private set; } = null!;
     public ConcurrentQueue<BoothState> States { get; } = new();
 
     private Rig()
@@ -24,8 +24,6 @@ public sealed class Rig : IAsyncDisposable
         Store = new SqliteBoothStore(Path.Combine(Root, "booth.db"), Time);
         Printer = new FolderPrinter(Path.Combine(Root, "printed"));
         Folders = new EventFolders(Path.Combine(Root, "data"));
-        Engine = new SessionEngine(Store, Camera, Printer, new Compositor(), Folders, Time);
-        Engine.StateChanged += (_, s) => States.Enqueue(s);
     }
 
     public static async Task<Rig> CreateAsync(Func<EventSettings, EventSettings>? settings = null)
@@ -34,6 +32,9 @@ public sealed class Rig : IAsyncDisposable
         await rig.Store.MigrateAsync(rig.Folders.DataRoot);
         await rig.Store.SeedDemoIfEmptyAsync();
         await rig.Camera.ConnectAsync();
+        // The engine is created after the camera connects so its status-change refresh doesn't race the test.
+        rig.Engine = new SessionEngine(rig.Store, rig.Camera, rig.Printer, new Compositor(), rig.Folders, rig.Time);
+        rig.Engine.StateChanged += (_, s) => rig.States.Enqueue(s);
         if (settings != null)
         {
             var ev = (await rig.Store.GetActiveEventAsync())!;

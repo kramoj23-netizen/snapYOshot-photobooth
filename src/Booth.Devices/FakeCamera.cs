@@ -28,10 +28,29 @@ public sealed class FakeCamera(int widthPx = 1800, int heightPx = 1200) : ICamer
     /// <summary>How long a capture takes. Real cameras take roughly 0.3-1.5 s.</summary>
     public TimeSpan CaptureDelay { get; set; } = TimeSpan.Zero;
 
+    /// <summary>The next N connection attempts fail, like a camera that's still switched off.</summary>
+    public int FailNextConnects { get; set; }
+
+    public int ConnectCalls { get; private set; }
+
     public Task ConnectAsync(CancellationToken ct = default)
     {
+        ConnectCalls++;
+        if (FailNextConnects > 0)
+        {
+            FailNextConnects--;
+            SetStatus(CameraStatus.Disconnected);
+            throw new IOException("Test camera: simulated connection failure.");
+        }
         SetStatus(CameraStatus.Ready);
         return Task.CompletedTask;
+    }
+
+    /// <summary>Simulates the USB cable being pulled.</summary>
+    public void SimulateDisconnect()
+    {
+        _live?.Cancel();
+        SetStatus(CameraStatus.Disconnected);
     }
 
     public Task StartLiveViewAsync(CancellationToken ct = default)
@@ -60,6 +79,7 @@ public sealed class FakeCamera(int widthPx = 1800, int heightPx = 1200) : ICamer
 
     public async Task<CapturedImage> CaptureAsync(CancellationToken ct = default)
     {
+        if (Status is CameraStatus.Disconnected or CameraStatus.Error) throw new IOException("Test camera: not connected.");
         if (CaptureDelay > TimeSpan.Zero) await Task.Delay(CaptureDelay, ct);
         if (FailNextCaptures > 0)
         {
